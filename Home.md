@@ -6,7 +6,7 @@ The project:
 
 - fetches matches through the Riot API (`account-v1` + `match-v5`) with polite rate limiting and local caching;
 - computes 140+ per-match metrics, including timeline snapshots, objective and bounty tracking;
-- calculates a role-aware **CPI v2.0** performance score;
+- calculates a role-aware **CPI** (Composite Performance Index) score;
 - exports CSV/XLSX reports safely and serves an interactive Flask + Chart.js dashboard;
 - ships with 23 offline tests and a GitHub Actions CI workflow.
 
@@ -18,7 +18,7 @@ The project:
 
 ![Match details with CPI breakdown](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_cpi.png)
 
-*Match details: CPI v2.0 breakdown with bounty/clutch impact, team compositions, inventory, and timeline-derived metrics.*
+*Match details: CPI breakdown with bounty/clutch impact, team compositions, inventory, and timeline-derived metrics.*
 
 **17 screenshots covering the full UI are in the [Screenshot Gallery](Screenshot-Gallery).**
 
@@ -29,7 +29,8 @@ The project:
 | [Getting Started](Getting-Started) | Installation, `params.txt`, CLI usage, exports, Windows launchers |
 | [Dashboard Guide](Dashboard-Guide) | Datasets, charts, filters, exports, match drill-downs, palettes, fetch modal |
 | [Screenshot Gallery](Screenshot-Gallery) | Every dashboard screen with captions: charts, filters, sorting, champions, CPI export, fetch, palette |
-| [CPI & Metrics](CPI-and-Metrics) | CPI v2.0 formula, role weights, pillar changes, metric groups |
+| [CPI & Metrics](CPI-and-Metrics) | CPI formula, role weights, pillars, metric groups |
+| [Patch Notes](Patch-Notes) | Initial CPI and all scoring/analytics patches |
 | [Architecture](Architecture) | Data flow, caching, atomic writes, backups, rate limiting |
 | [Testing & CI](Testing-and-CI) | Test suite coverage and GitHub Actions workflow |
 

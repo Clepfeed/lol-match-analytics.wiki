@@ -13,7 +13,7 @@ flowchart LR
     end
     subgraph Server["Flask — dashboard/app.py"]
         API["REST endpoints"]
-        ENGINE["Data engine:<br/>CSV loader, CPI v2.0, exports"]
+        ENGINE["Data engine:<br/>CSV loader, CPI, exports"]
         JOBS["Background export job runner"]
         TRAY["Optional pystray tray icon"]
     end
@@ -53,7 +53,7 @@ sequenceDiagram
     B->>F: GET /api/data?dataset=<id>
     F->>D: read CSV (pandas)
     F->>C: attach_cpi_columns()
-    C-->>F: rows with CPI v2.0 columns
+    C-->>F: rows with CPI columns
     F-->>B: columns, matches, meta
     B->>B: state.matches = rows
     B->>B: renderAll()
@@ -116,7 +116,7 @@ sequenceDiagram
     U->>UI: choose scope/format and click "Выгрузить"
     UI->>F: POST /api/cpi-export {dataset, format, ids | start/end | all}
     F->>F: select rows, build CSV/TXT content
-    F->>F: build_cpi_explanation(rows) — CPI v2.0 text
+    F->>F: build_cpi_explanation(rows) — CPI formula & breakdown text
     F-->>UI: {content, filename, explanation, count}
     UI->>UI: download Blob via temporary link
     UI->>UI: showCpiExplanation() modal

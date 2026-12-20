@@ -1,6 +1,6 @@
 # Screenshot Gallery
 
-All screenshots are captured from the running dashboard using real exported match data and the **CPI v2.0** build.
+All screenshots are captured from the running dashboard using real exported match data.
 
 Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide](Dashboard-Guide)
 
@@ -22,7 +22,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Match details](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_cpi.png)
 
-*Expanded match: CPI v2.0 pillar bars, bounty/clutch modifier, teams, inventory, and core metric cards.*
+*Expanded match: CPI pillar bars, bounty/clutch modifier, teams, inventory, and core metric cards.*
 
 ![Match details lower metrics](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_metrics.png)
 
@@ -30,7 +30,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![CPI explanation modal](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/cpi_info_modal.png)
 
-*"How CPI is calculated" reference modal: five pillars, role weights, and v2.0 rules.*
+*"How CPI is calculated" reference modal: five pillars, role weights, and current scoring rules.*
 
 ## Filtering & sorting
 
@@ -68,7 +68,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![CPI export explanation](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/cpi_export_explanation.png)
 
-*After export: generated CPI v2.0 explanation with formula, pillar weights, and per-match breakdown, ready to copy.*
+*After export: generated CPI explanation with formula, pillar weights, and per-match breakdown, ready to copy.*
 
 ## Fetch from the dashboard
 

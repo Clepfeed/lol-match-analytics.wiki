@@ -14,7 +14,7 @@ Current suite: **23 tests**.
 | --- | --- |
 | `tests/test_config.py` | `params.txt` parsing, comments/quotes/aliases, auto-discovery, output filename resolution |
 | `tests/test_timeline.py` | Offline timeline parser behavior |
-| `tests/test_cpi.py` | CPI v2.0: old CSV compatibility, bounty/presence effect on Combat, team-context threshold, death-weighted E-reset, v2.0 explanation |
+| `tests/test_cpi.py` | CPI: old CSV compatibility, bounty/presence effect on Combat, team-context threshold, death-weighted E-reset, explanation text |
 | `tests/test_date_range.py` | Frame selection drift, `reached_31m`, team kill/objective bounty clustering, presence percentage, red-side objective bounties, death timing including Horde/Atakhan, opt-in fallback, account cache TTL |
 
 ## GitHub Actions

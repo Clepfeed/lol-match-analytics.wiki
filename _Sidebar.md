@@ -4,6 +4,7 @@
 - [Getting Started](Getting-Started)
 - [Dashboard Guide](Dashboard-Guide)
 - [CPI & Metrics](CPI-and-Metrics)
+- [Patch Notes](Patch-Notes)
 - [Architecture](Architecture)
 - [Testing & CI](Testing-and-CI)
 - [Screenshot Gallery](Screenshot-Gallery)

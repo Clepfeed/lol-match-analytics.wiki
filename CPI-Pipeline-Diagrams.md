@@ -1,6 +1,6 @@
 # CPI Pipeline Diagrams
 
-This page shows how the dashboard enriches exported CSV rows with **CPI v2.0** scores and modifiers.
+This page shows how the dashboard enriches exported CSV rows with **CPI** scores and modifiers.
 
 Back to [Home](Home) · [CPI & Metrics](CPI-and-Metrics) · [Screenshot Gallery](Screenshot-Gallery)
 
@@ -48,7 +48,7 @@ flowchart TD
     L --> M["Return pillars + modifiers + DGR"]
 ```
 
-## 3. Laning pillar (v2.0)
+## 3. Laning pillar
 
 ```mermaid
 flowchart LR
