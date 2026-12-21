@@ -4,6 +4,10 @@ This page records changes to the analytics, scoring logic, export schema, and ar
 
 Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
 
+## License transition — GNU AGPL-3.0
+
+- Switched the project license from MIT to **GNU AGPL-3.0** (`AGPL-3.0-only`) and added the Riot Games Legal Jibber Jabber notice.
+
 ## Architecture refactor — shared `match_core/` and modular `dashboard/` (`fceff60` / `998401c`)
 
 - Extracted a shared core package `match_core/` with `schema.py`, `config.py`, `riot_api.py`, `timeline.py`, and `exporter.py`; `main.py` and `main_date_range.py` are now thin CLI wrappers that re-export the core functions for compatibility.

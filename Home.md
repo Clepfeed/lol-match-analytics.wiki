@@ -61,3 +61,9 @@ Dedicated pages with Mermaid flowcharts and sequence diagrams:
 
 - Source code: [Clepfeed/lol-match-analytics](https://github.com/Clepfeed/lol-match-analytics)
 - Main README: [README.md](https://github.com/Clepfeed/lol-match-analytics#readme)
+
+## License & Riot Games notice
+
+The original source code of this project is licensed under [GNU AGPL-3.0](https://github.com/Clepfeed/lol-match-analytics/blob/main/LICENSE) (`AGPL-3.0-only`). The license applies solely to this project's own code; all League of Legends assets, names, icons, trademarks, and data belong to Riot Games, Inc. and are governed by Riot Games' Legal Jibber Jabber policy and API Terms. Any derivative work using Riot Games data or assets must also comply with Riot Games' rules.
+
+LoL Match Analytics was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
