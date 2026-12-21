@@ -1,13 +1,32 @@
 # Dashboard Guide
 
-The local dashboard is a Flask backend (`dashboard/app.py`) plus a Vanilla JS + Chart.js 4.4 frontend (`dashboard/static/`). It reads CSV files from `exports/` and opens at `http://127.0.0.1:8765` by default.
+The local dashboard is a modular Flask backend (`dashboard/app.py`, `store.py`, `cpi.py`, `jobs.py`) plus a Vanilla JS + Chart.js 4.4 frontend (`dashboard/static/`). It reads CSV files from `exports/` and opens at `http://127.0.0.1:8765` by default. `create_app(exports_dir=None, params_file=None)` supports isolated temporary directories for API tests.
 
 ![Dashboard overview](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/dashboard_overview.png)
 
 ## Datasets
 
-- Choose an individual CSV in `exports/`.
-- Or use **All CSV (deduped)** — combines every CSV and removes duplicate `match_id` rows.
+The dataset selector can show three kinds of entries:
+
+- **Individual CSV** — any CSV from `exports/` (excluding tiny files, `temp_backup.csv`, and `__merge_tmp` files).
+- **All CSV (deduped)** (`__all__`) — combines every CSV and removes duplicate `match_id` rows, preferring the row with more non-null fields and then the newer source file.
+- **Main account (all CSVs)** (`__main__`) — combines and deduplicates only exports belonging to the `riot_id` configured in `params.txt` (compared case-insensitively).
+
+### Main account (all CSVs) — `__main__`
+
+`dashboard/store.py` builds the main-account dataset automatically:
+
+1. Reads `riot_id` from the active `params.txt` (for example `Tester#1234`).
+2. Lists all valid CSVs in `exports/` and derives the account from each filename with `account_from_filename()`.
+3. Supports:
+   - current date-range names: `stats_<Name>_<Tag>_<queue>_from_<YYYYMMDD>[_<timestamp>].csv` for **all** queue tokens `solo`, `ranked`, `normal`, `both`, `all`;
+   - legacy date-range names (with or without queue/end-date/time tokens);
+   - count-mode names: `stats_<Name>_<Tag>_<YYYYMMDD_HHMMSS>.csv` (repeated trailing timestamps are stripped);
+   - custom-named exports, which fall back to the `riot_id` from `params.txt` when the filename does not start with `stats_`.
+4. Matches the parsed account against `params.txt` `riot_id` **case-insensitively** (including the tag).
+5. Merges all matching files with `combine_frames()`: deduplicates by `match_id` (more non-null fields wins, then newer `source_mtime`) and sorts by `game_start_timestamp` descending.
+
+This lets a single `Main account (all CSVs)` dataset combine count-mode history with multiple date-range exports and queue modes, even when older exports have a slightly different filename convention.
 
 ## Profile and summary
 
@@ -21,14 +40,14 @@ Performance charts switch between winrate, KDA, CS/min, damage, CPI, champions, 
 
 ## Aggregated stats
 
-Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button.
+Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button, with period tabs, sorting, and an all-statistics toggle for numeric/boolean export columns.
 
 ## Match history
 
-- Filter by champion, role, queue, result, patch, date, and numeric metrics.
+- Filter by champion, role, queue, result, side, patch, lane opponent, game mode, date, and numeric metrics.
 - Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `contains`, `not contains`.
 - Multi-field sorting like a database table.
-- Text search across champion, opponent, and match ID.
+- Text search across champion, opponent, match ID, team compositions, queue, and patch.
 - Date range filters and quick last-N selections.
 - Filter panel field bindings use the correct `field` property, so editing existing filters works as expected.
 
@@ -45,24 +64,40 @@ The expanded view contains:
 - both team compositions with champion icons;
 - final inventory note and items;
 - CPI score card with every modifier;
-- grouped metric cards: combat, economy, vision, objectives, deaths & mistakes, tempo & spikes, lane & team, and session context.
+- grouped metric cards defined in `DETAIL_GROUPS`: **CPI score**, **Combat**, **Economy**, **Vision**, **Objectives**, **Deaths & mistakes**, **Tempo & spikes**, **Lane & team**, **Runes & spells**, and **Session**.
+
+### Clean "Other stats" grouping
+
+All 141 export columns are accounted for in `dashboard/static/app.js` by either a labeled group in `DETAIL_GROUPS` or the explicit `DETAIL_HIDDEN_COLUMNS` list (mirrored by `match_core.schema.UI_DETAIL_HIDDEN_COLUMNS`). Raw inventory IDs `item0..item7`, team lineups `my_team` / `enemy_team`, and duplicate/service fields (`champion`, `win`, `duration_formatted`, `game_start_timestamp`, `queue_id`, `summoner_spell_1`, `summoner_spell_2`) are intentionally hidden from "Other stats" because they are already shown in the match header/inventory/compositions or are redundant. Remaining useful columns such as `cs_at_31`, `gold_at_31`, `level_at_31`, `reached_31m`, `gold_diff_at_15/31`, `cs_diff_at_15/31`, `level_diff_at_15/31`, `primary_rune`, and `summoner_spells` are placed in labeled groups with human-readable captions. `tests/test_ui_schema_sync.py` enforces this sync.
 
 ## Exports
 
 - Download selected, filtered, or all matches as CSV/XLSX with CPI columns.
 - Export a date range.
 - **CPI export**: extended CSV (`match_id,cpi,L,E,C,D,O,weak_link_pen,team_ctx`), simple `match_id,cpi`, or TXT `match_id -- CPI`, followed by an explanation window with a copy button.
+- Excel exports strip timezone info only for the output copy; CSV is written UTF-8 with BOM.
 
 ## Fetch from the dashboard
 
-**Новая подкачка** opens a modal for `api_key`, `riot_id`, `count`, `queue`, `output` and saves them to `params.txt`.
+**Новая подкачка** opens a modal backed by `GET /api/settings` / `POST /api/settings`. The modal and `params.txt` support these fields:
 
-Two modes are supported:
+| Field | Meaning |
+| --- | --- |
+| `api_key` | Riot API key (normalized on save; duplicated `RGAPI-` prefix collapsed) |
+| `riot_id` | Riot ID in `Name#TAG` format |
+| `fetch_mode` | Fetch mode: `count` or `date_range`; chosen with the mode tabs and stored in `params.txt` as `fetch_mode` (not `mode`, because CLI `mode` is a legacy queue alias) |
+| `count` | Number of matches for count mode (positive integer; ignored in date-range mode) |
+| `start_date` | Inclusive start date for date-range mode (`YYYY-MM-DD`) |
+| `end_date` | Optional inclusive end date for date-range mode (`YYYY-MM-DD`; defaults to today end-of-day in the CLI) |
+| `queue` | `solo`, `ranked`, `normal`, `both`, or `all` |
+| `output` | Optional output base filename |
 
-- **By count** — latest N matches via `main.py`;
-- **By date range** — all matches for `start_date`..`end_date` via `main_date_range.py`.
+Modes:
 
-The mode is stored in `params.txt` as `fetch_mode` (`count` / `date_range`). Progress is shown in the dashboard and datasets reload automatically when the export finishes.
+- **By count** — latest N matches via `main.py`, spawned as `python main.py --config <params> --non-interactive`;
+- **By date range** — all matches for `start_date`..`end_date` via `main_date_range.py`, spawned with `--start-date`, optional `--end-date`, and `--queue` in addition to `--config` and `--non-interactive`.
+
+The dashboard does not pass `--allow-unfiltered-fallback`, so the CLI default (fallback disabled) applies. With "Save" enabled, settings are written to `params.txt` via `match_core.config.update_params_file`; with it disabled, a temporary config is written under `.cache/dashboard_jobs/<job_id>.txt`. Jobs run in a background thread through `dashboard/jobs.py` (`run_export_job`), progress is parsed from CLI logs and exposed by `/api/export/status/<job_id>`, and datasets reload automatically when the export finishes.
 
 ## Appearance
 
@@ -104,13 +139,13 @@ The mode is stored in `params.txt` as `fetch_mode` (`count` / `date_range`). Pro
 
 ![Match details lower metrics](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_metrics.png)
 
-*Lower part of the expanded match: tempo & spikes, lane & team context, session fields, and the "Other stats" table with raw values.*
+*Lower part of the expanded match: grouped metrics including tempo & spikes, lane & team context, runes & spells, session fields, and the "Other stats" block (without raw `item0..item7` or duplicate service fields).*
 
 ### Champion pages
 
 ![Champion stats list](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_list.png)
 
-*Champion stats page: summary cards, period tabs, sortable champion list.*
+*Champion stats page: summary cards, period tabs, sortable champion list, and all-statistics toggle.*
 
 ![Champion detail](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_detail.png)
 
@@ -130,11 +165,11 @@ The mode is stored in `params.txt` as `fetch_mode` (`count` / `date_range`). Pro
 
 ![Fetch modal — count mode](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/fetch_modal_count.png)
 
-*"New fetch" modal — by count mode.*
+*"New fetch" modal — by count mode (`fetch_mode=count`) with API key, Riot ID, count, queue, output and save-to-`params.txt` controls.*
 
 ![Fetch modal — date range mode](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/fetch_modal_date_range.png)
 
-*"New fetch" modal — by date range mode.*
+*"New fetch" modal — by date range mode (`fetch_mode=date_range`) with `start_date` / `end_date`; count is unused.*
 
 ### Palette
 

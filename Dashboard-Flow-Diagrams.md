@@ -1,6 +1,6 @@
 # Dashboard Flow Diagrams
 
-This page visualizes runtime flows inside the Flask + Chart.js dashboard.
+This page visualizes runtime flows inside the modular Flask + Chart.js dashboard (`dashboard/app.py`, `store.py`, `cpi.py`, `jobs.py` + `dashboard/static/`).
 
 Back to [Home](Home) · [Dashboard Guide](Dashboard-Guide) · [Screenshot Gallery](Screenshot-Gallery)
 
@@ -8,59 +8,85 @@ Back to [Home](Home) · [Dashboard Guide](Dashboard-Guide) · [Screenshot Galler
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Browser — Vanilla JS + Chart.js"]
-        UI["index.html + app.js<br/>state, filters, charts, modals"]
+    subgraph Browser["Browser — Vanilla JS + Chart.js 4.4"]
+        UI["index.html + app.js<br/>state, filters, charts, modals, DETAIL_GROUPS"]
     end
-    subgraph Server["Flask — dashboard/app.py"]
-        API["REST endpoints"]
-        ENGINE["Data engine:<br/>CSV loader, CPI, exports"]
-        JOBS["Background export job runner"]
+    subgraph Server["Flask — dashboard/app.py (create_app)"]
+        API["REST endpoints<br/>/api/datasets, /api/data, /api/export,<br/>/api/cpi-export, /api/settings, /api/export/run, ..."]
+        STORE["dashboard/store.py<br/>Store, read_csv_file, combine_frames,<br/>account_from_filename, export helpers"]
+        CPI["dashboard/cpi.py<br/>calculate_match_cpi, attach_cpi_columns,<br/>build_cpi_explanation"]
+        JOBS["dashboard/jobs.py<br/>EXPORT_JOBS, run_export_job,<br/>subprocess progress parsing"]
+        META["Data Dragon metadata"]
         TRAY["Optional pystray tray icon"]
     end
     subgraph Disk["Local files"]
         CSV["exports/*.csv / *.xlsx"]
-        CACHE[".cache/<br/>matches, timelines, ddragon, accounts"]
+        CACHE[".cache/<br/>accounts.json, matches, timelines, ddragon, dashboard_jobs"]
         PARAMS["params.txt"]
         LOGS["logs/dashboard.log"]
         BACKUPS["backups/"]
     end
     UI <-->|"HTTP JSON / file downloads"| API
-    API --> ENGINE
+    API --> STORE
+    API --> CPI
     API --> JOBS
-    ENGINE --> CSV
-    ENGINE --> CACHE
-    API --> PARAMS
+    API --> META
+    STORE --> CSV
+    STORE --> PARAMS
+    CPI --> STORE
     JOBS --> CSV
     JOBS --> CACHE
     JOBS --> BACKUPS
     Server --> LOGS
 ```
 
-## 2. Page load & data rendering
+## 2. Dataset selection: files, `__all__`, and `Main account (all CSVs)` (`__main__`)
+
+```mermaid
+flowchart TD
+    A["GET /api/datasets"] --> B["list_csv_files(exports_dir)<br/>skip temp_backup.csv, __merge_tmp, tiny files"]
+    B --> C["Store.file(name) for each CSV<br/>read_csv_file(): renames, legacy drop, numeric/bool"]
+    C --> D["Store.all() -> combine_frames()<br/>dedupe by match_id, newest-ish wins<br/>id = __all__ ('All CSV (deduped)')"]
+    C --> E["Store.main_account()<br/>id = __main__ ('Main account (all CSVs)')"]
+    E --> F["read_params(params_file).riot_id"]
+    F --> G["account_from_filename(name) for each file<br/>supports solo/ranked/normal/both/all,<br/>count, legacy date-range and custom names"]
+    G --> H["Keep files whose parsed account matches<br/>params riot_id case-insensitively<br/>(tag included)"]
+    H --> I["combine_frames(matching frames)<br/>dedupe by match_id + sort by timestamp desc"]
+    D --> J["Build metadata (dataset_meta)<br/>rows, wins, dates, region, mtime"]
+    I --> J
+    J --> K["Return datasets + default selection<br/>(datasets dropdown feeds /api/data?dataset=...)"]
+```
+
+Selecting `__main__` in the UI sends `GET /api/data?dataset=__main__`; `dataset_meta` labels it **Main account (all CSVs)** for the account in `params.txt`.
+
+## 3. Page load & data rendering
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant F as Flask API
+    participant F as Flask app.py
+    participant S as dashboard/store.py
+    participant C as dashboard/cpi.py
     participant D as exports/*.csv
-    participant C as CPI engine
 
     B->>F: GET /
     F-->>B: index.html + app.js + styles + chart.umd.min.js
     B->>F: GET /api/datasets
-    F->>D: scan CSV files + metadata
+    F->>S: scan CSV files + Store.all()/main_account() + metadata
+    S-->>F: datasets + default
     F-->>B: datasets + default
-    B->>F: GET /api/data?dataset=<id>
-    F->>D: read CSV (pandas)
-    F->>C: attach_cpi_columns()
-    C-->>F: rows with CPI columns
-    F-->>B: columns, matches, meta
+    B->>F: GET /api/data?dataset=id
+    F->>S: Store.get(id): read/combine CSV
+    S->>C: dataframe_to_records() -> attach_cpi_columns()
+    C-->>S: rows with CPI columns
+    S-->>F: JSON records + columns
+    F-->>B: columns, matches, meta, dataset_meta, params_account
     B->>B: state.matches = rows
     B->>B: renderAll()
     Note over B: renderTopbar, renderSummary, renderSidebar,<br/>renderCharts, renderStatsTable, renderToolbarState,<br/>renderMatchList
 ```
 
-## 3. Filtering, search & sorting
+## 4. Filtering, search & sorting
 
 ```mermaid
 flowchart TD
@@ -86,7 +112,7 @@ flowchart TD
     G3 --> EX["Export selected / filtered / range / CPI"]
 ```
 
-## 4. Match drill-down & CPI breakdown
+## 5. Match drill-down & CPI breakdown
 
 ```mermaid
 sequenceDiagram
@@ -96,66 +122,82 @@ sequenceDiagram
     U->>UI: click .match-row
     UI->>S: toggle state.expanded match_id
     UI->>UI: renderMatchList(state.filtered)
-    UI->>UI: renderMatchDetails(m)
-    Note over UI: header + CPI ring<br/>pillar bars<br/>Weak link · Team context · Bounty · DGR<br/>teams + items<br/>detail-group cards + OTHER STATS<br/>session context
+    UI->>UI: renderMatchDetails(m) -> renderDetails(m)
+    Note over UI: header + CPI ring<br/>pillar bars + weak link/team/bounty/DGR<br/>team comps + inventory (items shown as icons)<br/>DETAIL_GROUPS cards:<br/>CPI, Combat, Economy, Vision, Objectives,<br/>Deaths & mistakes, Tempo & spikes,<br/>Lane & team, Runes & spells, Session<br/>Other stats excludes DETAIL_HIDDEN_COLUMNS<br/>(item0..item7, teams, duplicate/service fields)
     U->>UI: checkbox on row
     UI->>S: toggleSelection(id, checked)
     UI->>UI: update selection count + download buttons
 ```
 
-## 5. CPI export flow
+## 6. CPI export flow
 
 ```mermaid
 sequenceDiagram
     participant U as User
     participant UI as app.js
     participant F as Flask /api/cpi-export
+    participant C as dashboard/cpi.py
 
     U->>UI: click "CPI export"
     UI->>UI: openCpiExportModal() — scope, format, dates
     U->>UI: choose scope/format and click "Выгрузить"
     UI->>F: POST /api/cpi-export {dataset, format, ids | start/end | all}
-    F->>F: select rows, build CSV/TXT content
-    F->>F: build_cpi_explanation(rows) — CPI formula & breakdown text
-    F-->>UI: {content, filename, explanation, count}
+    F->>F: Store.get(dataset), filter ids/dates
+    F->>C: attach_cpi_columns(df)
+    F->>F: build_cpi_export_content() (dashboard/store.py)
+    F->>C: build_cpi_explanation(rows) — formula & breakdown text
+    C-->>F: explanation
+    F-->>UI: {content, filename, explanation, count, format}
     UI->>UI: download Blob via temporary link
     UI->>UI: showCpiExplanation() modal
     U->>UI: Copy explanation (clipboard)
 ```
 
-## 6. Dashboard-initiated fetch flow
+## 7. Dashboard-initiated fetch flow (`fetch_mode` branching)
 
 ```mermaid
 sequenceDiagram
     participant U as User
     participant UI as app.js
-    participant F as Flask dashboard
+    participant F as Flask dashboard/app.py
+    participant J as dashboard/jobs.py
     participant CLI as main.py / main_date_range.py
 
     U->>UI: click "Новая подкачка"
     UI->>F: GET /api/settings
-    F-->>UI: params.txt settings (api_key, riot_id, count, queue, fetch_mode, ...)
+    F-->>UI: params.txt settings<br/>(api_key, riot_id, count, start_date, end_date,<br/>queue, output, mode from fetch_mode)
     UI->>UI: open modal, setExportMode(count | date_range)
-    U->>UI: edit fields, optional Save
+    U->>UI: edit fields, optional save
     opt Save settings
         UI->>F: POST /api/settings
-        F->>F: update params.txt atomically
+        F->>F: match_core.config.update_params_file()<br/>writes fetch_mode to params.txt
     end
     U->>UI: click "Запустить"
     UI->>F: POST /api/export/run {settings, save}
-    F->>CLI: spawn subprocess (count mode → main.py, date range → main_date_range.py)
-    F-->>UI: {job_id}
+    F->>F: validate_settings() (match_core.config)
+    alt fetch_mode == "date_range"
+        F->>J: create job + config (params.txt or .cache/dashboard_jobs/job.txt)
+        J->>CLI: spawn main_date_range.py --config ... --non-interactive<br/>--start-date ... [--end-date ...] [--queue ...]
+    else fetch_mode == "count"
+        F->>J: create job + config
+        J->>CLI: spawn main.py --config ... --non-interactive
+    end
+    F-->>UI: {job_id, saved, config}
     loop every 1s while running
         UI->>F: GET /api/export/status/{job_id}
-        F-->>UI: status, progress, last log lines
+        F-->>UI: status, progress, last log lines, output
         UI->>UI: renderExportProgress() progress bar + log
     end
+    CLI-->>J: exit code + CSV path line
+    J-->>F: status=done/error, output, returncode
     F-->>UI: status = done + output file
     UI->>F: GET /api/datasets
     UI->>UI: reload datasets and toast completion
 ```
 
-## 7. Shutdown flow
+The dashboard invokes the CLI with `--config` and `--non-interactive`; it does not pass `--allow-unfiltered-fallback`, so the opt-in fallback stays disabled. When the Save checkbox is off, the job config is written to `.cache/dashboard_jobs/<job_id>.txt` via `SETTING_FILE_KEYS` (`mode` → `fetch_mode`).
+
+## 8. Shutdown flow
 
 ```mermaid
 flowchart LR
@@ -169,3 +211,4 @@ flowchart LR
 - [Data Collection Diagrams](Data-Collection-Diagrams)
 - [CPI Pipeline Diagrams](CPI-Pipeline-Diagrams)
 - [Architecture](Architecture)
+- [Dashboard Guide](Dashboard-Guide)

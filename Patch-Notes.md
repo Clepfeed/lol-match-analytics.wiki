@@ -1,8 +1,27 @@
 # Patch Notes
 
-This page records changes to the analytics and scoring logic. For the current scoring rules, see [CPI & Metrics](CPI-and-Metrics).
+This page records changes to the analytics, scoring logic, export schema, and architecture. For the current scoring rules, see [CPI & Metrics](CPI-and-Metrics).
 
-Back to [Home](Home) · [Architecture](Architecture)
+Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
+
+## Architecture refactor — shared `match_core/` and modular `dashboard/` (`fceff60` / `998401c`)
+
+- Extracted a shared core package `match_core/` with `schema.py`, `config.py`, `riot_api.py`, `timeline.py`, and `exporter.py`; `main.py` and `main_date_range.py` are now thin CLI wrappers that re-export the core functions for compatibility.
+- `match_core/schema.py` is the single source of truth for the **141-column** export schema (139 match fields + 2 session/tilt columns), numeric/boolean column lists, legacy renames/hidden columns, UI hidden fields, and row-order validation. Both exporters use the same `build_match_row`, `calculate_tilt_metrics`, and unified `process_matches(...)` pipeline.
+- Unified exporter behavior: `main.py` now supports `--allow-unfiltered-fallback` as opt-in (default `False`, matching `main_date_range.py`) and uses atomic backups in `backups/` every 25 matches; the old non-atomic `exports/temp_backup.csv` mechanism every 5 matches was removed.
+- Split the dashboard into `dashboard/cpi.py`, `dashboard/store.py`, `dashboard/jobs.py`, and `dashboard/app.py` with `create_app(exports_dir=None, params_file=None)`; added safe repository-root `sys.path` insertion so `python dashboard/app.py`, `python -m dashboard.app`, and Windows launchers all work.
+- Fixed `renderDetails()` in `dashboard/static/app.js`: raw `item0..item7`, `my_team`/`enemy_team`, and duplicate/service fields (`champion`, `win`, `duration_formatted`, `game_start_timestamp`, `queue_id`, `summoner_spell_1`, `summoner_spell_2`) no longer leak into "Other stats". Remaining useful columns (`cs_at_31`, `gold_at_31`, `level_at_31`, `gold_diff_at_15/31`, `cs_diff_at_15/31`, `level_diff_at_15/31`, `reached_31m`, `primary_rune`, `summoner_spells`) were placed into labeled groups including a new **Runes & spells** group; `?v=30` cache-buster in `index.html`.
+- Added tests: `tests/test_dashboard_api.py` (Flask test client: datasets/data/export CSV+XLSX/CPI export/settings/export run+status with mocked `subprocess.Popen`/legacy CSV/multiple accounts), `tests/test_cli.py` (CLI precedence, `--region`, opt-in fallback, output names), `tests/test_ui_schema_sync.py` (100% UI coverage of all 141 export columns, no dead keys, hidden list matches schema). Updated `tests/test_export_schema.py` to use `match_core.schema.EXPORT_COLUMNS` directly.
+- Added `pyproject.toml` pytest configuration; GitHub Actions CI now installs Node.js 20 and runs `node --check dashboard/static/app.js` before `python -m pytest -q`.
+- Updated README and Wiki architecture, metrics, testing, and diagrams. Verified test suite at this point: **45 passed, 37 subtests passed**.
+
+## Schema unification, Main account dataset and regression tests (`ba3881f`)
+
+- Unified the **141-column** export schema between the count exporter (`main.py`) and date-range exporter (`main_date_range.py`) via a shared row builder, timeline parser, and session metrics, so both exporters always write the same columns in the same order.
+- Added the **Main account (all CSVs)** dataset (`__main__`): automatically merges and deduplicates all CSV exports belonging to the `riot_id` configured in `params.txt` (case-insensitive tag match), across all queue modes (`solo`, `ranked`, `normal`, `both`, `all`), legacy/date-range filename formats, and count-mode exports.
+- Improved account-from-filename parsing for current date-range names (`stats_<Name>_<Tag>_<queue>_from_<YYYYMMDD>[_timestamp]`), legacy date-range names, and count-mode names (`stats_<Name>_<Tag>_<YYYYMMDD_HHMMSS>`).
+- Added schema and dataset regression tests (`tests/test_export_schema.py`, `tests/test_dashboard_datasets.py`), bringing the suite to 31 tests at that revision; normalized legacy `enemy_cc_subtracted_time` → `total_cc_dealt_sec` and hid legacy `pick_order_turn` / `is_blind_pick` fields in dashboard ingestion.
+- Updated dashboard UI labels and the `app.js` cache-buster; added `Main account (all CSVs)` compatibility.
 
 ## Initial version
 
@@ -30,7 +49,7 @@ The first exporter also included the initial timeline parser, caching, rate limi
 
 ## Patch — Combat weights and clutch bounties
 
-- Removed the artificial `56` floor for Bot/Mid CC score.
+- Removed the artificial floor for Bot/Mid CC score (the normalizer's `56` reference is no longer used as a floor).
 - Updated Bot/Mid internal combat weights to DPM `0.42`, KP `0.28`, KDA `0.24`, CC `0.06`.
 - Added **Bounty / clutch impact** (`cpi_bounty_adj`):
   - personal shutdowns `+3·tanh(bounties_collected / 600)`;
@@ -54,7 +73,7 @@ The first exporter also included the initial timeline parser, caching, rate limi
 - Objective death timing now includes `HORDE` (voidgrubs) and `ATAKHAN`; fixed monster killer-team resolution and red-side objective bounty ownership.
 - Added account resolution cache (`.cache/accounts.json`, 24h TTL), `--region` / `region=` override, opt-in `--allow-unfiltered-fallback`.
 - Added atomic JSON/CSV writes, 24h Data Dragon version TTL with stale fallback, backups every 25 matches in `backups/`, and `_partial` export on `Ctrl+C`.
-- Added offline test suite (23 tests) and GitHub Actions workflow for Python 3.11 and 3.12.
+- Added offline test suite (23 tests at that revision) and GitHub Actions workflow for Python 3.11 and 3.12.
 
 ## Patch — Dashboard and documentation
 

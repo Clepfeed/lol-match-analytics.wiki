@@ -1,6 +1,6 @@
 # Screenshot Gallery
 
-All screenshots are captured from the running dashboard using real exported match data.
+All screenshots are captured from the running dashboard using real exported match data. Use the dataset selector to switch between an individual CSV, **All CSV (deduped)** (`__all__`), and **Main account (all CSVs)** (`__main__`), which merges every export of the `riot_id` in `params.txt` across queues and filename formats.
 
 Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide](Dashboard-Guide)
 
@@ -8,7 +8,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Dashboard overview](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/dashboard_overview.png)
 
-*Dashboard overview: profile summary, performance charts, aggregated champion/role stats, and match toolbar.*
+*Dashboard overview: profile summary, performance charts, aggregated champion/role stats, dataset selector (including Main account), and match toolbar.*
 
 ![CPI trend chart](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/charts_cpi.png)
 
@@ -26,7 +26,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Match details lower metrics](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_metrics.png)
 
-*Expanded match (continued): tempo & spikes, lane & team context, session fields, and the full "Other stats" table with all raw metrics.*
+*Expanded match (continued): grouped metric cards (tempo & spikes, lane & team, runes & spells, session) and "Other stats". Raw `item0..item7`, team lineups, and duplicate/service fields are intentionally hidden from "Other stats" and shown in the header/inventory/team blocks.*
 
 ![CPI explanation modal](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/cpi_info_modal.png)
 
@@ -74,11 +74,11 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Fetch modal count](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/fetch_modal_count.png)
 
-*"New fetch" modal — by count mode (`main.py` logic): API key, Riot ID, count, queue, output filename.*
+*"New fetch" modal — by count mode (`fetch_mode=count`): API key, Riot ID, count, queue, output filename, and save-to-`params.txt` option.*
 
 ![Fetch modal date range](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/fetch_modal_date_range.png)
 
-*"New fetch" modal — by date range mode (`main_date_range.py` logic): start/end dates, all matches in period, saved to `params.txt`.*
+*"New fetch" modal — by date range mode (`fetch_mode=date_range`): start/end dates, queue, output, and all matches in the period saved to `params.txt`.*
 
 ## Appearance
 

@@ -4,21 +4,34 @@ Welcome to the documentation for **LoL Match Analytics** — a local-first toolk
 
 The project:
 
-- fetches matches through the Riot API (`account-v1` + `match-v5`) with polite rate limiting and local caching;
-- computes 140+ per-match metrics, including timeline snapshots, objective and bounty tracking;
-- calculates a role-aware **CPI** (Composite Performance Index) score;
-- exports CSV/XLSX reports safely and serves an interactive Flask + Chart.js dashboard;
-- ships with 23 offline tests and a GitHub Actions CI workflow.
+- fetches matches through the Riot API (`account-v1` + `match-v5`) with polite rate limiting and local disk caching;
+- shares one testable core in `match_core/` (`schema.py`, `config.py`, `riot_api.py`, `timeline.py`, `exporter.py`);
+- computes a unified **141-column** export schema: 139 per-match fields plus 2 session/tilt columns (`minutes_since_last_game`, `game_number_in_session`);
+- calculates a role-aware **CPI** (Composite Performance Index) in `dashboard/cpi.py`;
+- exports CSV/XLSX reports atomically, with backups every 25 matches in `backups/`, opt-in `--allow-unfiltered-fallback`, and `_partial` exports on `Ctrl+C`;
+- serves a modular Flask + Chart.js dashboard (`dashboard/cpi.py`, `store.py`, `jobs.py`, `app.py`) with `Main account (all CSVs)` merging;
+- ships with **45 offline tests (+37 subtests)** and a GitHub Actions CI workflow that runs `pytest` on Python 3.11/3.12 and checks the JS syntax with `node --check dashboard/static/app.js`.
+
+## At a glance
+
+| Area | Current state |
+| --- | --- |
+| Export schema | **141 columns** = 139 match fields + 2 session/tilt columns, defined in `match_core/schema.py` |
+| Exporters | Thin `main.py` (count mode) and `main_date_range.py` (date-range mode) over shared `match_core/exporter.py` |
+| Dashboard | Flask app factory in `dashboard/app.py` + `store.py`, `cpi.py`, `jobs.py`, Vanilla JS + Chart.js 4.4 |
+| Tests | **45 passed, 37 subtests passed** via `python -m pytest -q` |
+| CI | GitHub Actions, Ubuntu, Python 3.11/3.12, `node --check dashboard/static/app.js`, `python -m pytest -q` |
+| Local data | `exports/`, `backups/`, `.cache/` (accounts, matches, timelines, Data Dragon), `logs/` |
 
 ## Screenshots
 
 ![Dashboard overview](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/dashboard_overview.png)
 
-*Dashboard overview: profile summary, performance charts, aggregated champion/role stats, and filters.*
+*Dashboard overview: profile summary, performance charts, aggregated champion/role stats, dataset selector, and filters.*
 
 ![Match details with CPI breakdown](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_cpi.png)
 
-*Match details: CPI breakdown with bounty/clutch impact, team compositions, inventory, and timeline-derived metrics.*
+*Match details: CPI breakdown with bounty/clutch impact, team compositions, inventory, and grouped timeline-derived metrics.*
 
 **17 screenshots covering the full UI are in the [Screenshot Gallery](Screenshot-Gallery).**
 
@@ -26,13 +39,13 @@ The project:
 
 | Page | What is inside |
 | --- | --- |
-| [Getting Started](Getting-Started) | Installation, `params.txt`, CLI usage, exports, Windows launchers |
-| [Dashboard Guide](Dashboard-Guide) | Datasets, charts, filters, exports, match drill-downs, palettes, fetch modal |
+| [Getting Started](Getting-Started) | Installation, `params.txt`, shared configuration priority, CLI flags for both scripts, output filenames, backups, Windows launchers |
+| [Dashboard Guide](Dashboard-Guide) | Datasets (`__all__` and `__main__`), charts, filters, exports, match drill-downs, palettes, fetch modal (`fetch_mode`) |
 | [Screenshot Gallery](Screenshot-Gallery) | Every dashboard screen with captions: charts, filters, sorting, champions, CPI export, fetch, palette |
-| [CPI & Metrics](CPI-and-Metrics) | CPI formula, role weights, pillars, metric groups |
-| [Patch Notes](Patch-Notes) | Initial CPI and all scoring/analytics patches |
-| [Architecture](Architecture) | Data flow, caching, atomic writes, backups, rate limiting |
-| [Testing & CI](Testing-and-CI) | Test suite coverage and GitHub Actions workflow |
+| [CPI & Metrics](CPI-and-Metrics) | CPI formulas against `dashboard/cpi.py`, role weights, pillars, 141-column metric set, developer checklist |
+| [Patch Notes](Patch-Notes) | Initial CPI, scoring/analytics patches, schema unification, and architecture refactor notes |
+| [Architecture](Architecture) | `match_core/` + `dashboard/` layout, Single Source of Truth, caches/TTLs, rate limiting, atomic writes, backups |
+| [Testing & CI](Testing-and-CI) | All 9 test modules, 141-column contract tests, UI schema sync tests, Flask API tests, GitHub Actions workflow |
 
 ## Process diagrams
 
@@ -40,9 +53,9 @@ Dedicated pages with Mermaid flowcharts and sequence diagrams:
 
 | Page | Diagrams |
 | --- | --- |
-| [Data Collection Diagrams](Data-Collection-Diagrams) | CLI config resolution, account cache/region lookup, queue fallback, per-match timeline pipeline, rate limiter/retries, export & interruption handling |
-| [CPI Pipeline Diagrams](CPI-Pipeline-Diagrams) | CSV → CPI enrichment, per-match CPI algorithm, Laning/Economy/Combat/Objectives pillars, CPI export explanation flow |
-| [Dashboard Flow Diagrams](Dashboard-Flow-Diagrams) | Component overview, page load/render, filtering/sorting, match drill-down, CPI export, dashboard-initiated fetch, shutdown |
+| [Data Collection Diagrams](Data-Collection-Diagrams) | Shared CLI config resolution, account cache/region lookup, opt-in queue fallback, `match_core` per-match pipeline, rate limiter/retries, backups & interruption handling |
+| [CPI Pipeline Diagrams](CPI-Pipeline-Diagrams) | CSV → normalization → CPI enrichment, per-match CPI algorithm, Laning/Economy/Combat/Discipline/Objectives pillars, CPI export explanation flow |
+| [Dashboard Flow Diagrams](Dashboard-Flow-Diagrams) | Module overview, dataset selection including `Main account (all CSVs)`, page load/render, filtering/sorting, match drill-down, CPI export, `fetch_mode` fetch flow, shutdown |
 
 ## Repository
 

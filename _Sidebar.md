@@ -1,4 +1,5 @@
 **LoL Match Analytics**
+*141-column schema · 45 tests (+37 subtests) · pytest + node --check CI*
 
 - [Home](Home)
 - [Getting Started](Getting-Started)
