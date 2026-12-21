@@ -8,9 +8,9 @@ Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-a
 
 - Switched the project license from MIT to **GNU AGPL-3.0** (`AGPL-3.0-only`) and added the Riot Games Legal Jibber Jabber notice.
 
-## Architecture refactor — shared `match_core/` and modular `dashboard/` (`fceff60` / `998401c`)
+## Architecture refactor — shared `match_core/` and modular `dashboard/` (21.12.2026, `fceff60` / `998401c`)
 
-- Extracted a shared core package `match_core/` with `schema.py`, `config.py`, `riot_api.py`, `timeline.py`, and `exporter.py`; `main.py` and `main_date_range.py` are now thin CLI wrappers that re-export the core functions for compatibility.
+- Extracted a shared core package `match_core/` with `schema.py`, `config.py`, `riot_api.py`, `timeline.py`, and `exporter.py`; `main.py` and `main_date_range.py` are now thin CLI wrappers that re-export the core functions for compatibility. No user-facing metrics, export columns, or CPI formulas were changed by this refactor.
 - `match_core/schema.py` is the single source of truth for the **141-column** export schema (139 match fields + 2 session/tilt columns), numeric/boolean column lists, legacy renames/hidden columns, UI hidden fields, and row-order validation. Both exporters use the same `build_match_row`, `calculate_tilt_metrics`, and unified `process_matches(...)` pipeline.
 - Unified exporter behavior: `main.py` now supports `--allow-unfiltered-fallback` as opt-in (default `False`, matching `main_date_range.py`) and uses atomic backups in `backups/` every 25 matches; the old non-atomic `exports/temp_backup.csv` mechanism every 5 matches was removed.
 - Split the dashboard into `dashboard/cpi.py`, `dashboard/store.py`, `dashboard/jobs.py`, and `dashboard/app.py` with `create_app(exports_dir=None, params_file=None)`; added safe repository-root `sys.path` insertion so `python dashboard/app.py`, `python -m dashboard.app`, and Windows launchers all work.
