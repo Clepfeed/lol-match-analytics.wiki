@@ -189,4 +189,4 @@ Columns cover:
 4. **UI**: add the field to a labeled `DETAIL_GROUPS` section in `dashboard/static/app.js`, or add it to **both** `UI_DETAIL_HIDDEN_COLUMNS` (`match_core/schema.py`) and `DETAIL_HIDDEN_COLUMNS` (`app.js`) if it is intentionally hidden from "Other stats". Bump `app.js?v=...` in `dashboard/static/index.html`.
 5. **CPI**: if the metric feeds CPI or another dashboard calculation, update `dashboard/cpi.py` (and the explanation text if scoring changed) plus `tests/test_cpi.py`.
 6. **Contract tests**: update/add tests in `tests/test_export_schema.py`, `tests/test_ui_schema_sync.py`, `tests/test_timeline.py`, `tests/test_cpi.py`, or `tests/test_dashboard_api.py` as appropriate. `tests/test_export_schema.py` reads `EXPORT_COLUMNS` directly, so there is no duplicate list to maintain there.
-7. **Verify**: run `python -m pytest -q` (currently **45 tests + 37 subtests**) and `node --check dashboard/static/app.js`; update README/Wiki notes if user-facing behavior changed.
+7. **Verify**: run `python -m pytest -q` (currently **49 tests + 37 subtests**) and `node --check dashboard/static/app.js`; update README/Wiki notes if user-facing behavior changed.

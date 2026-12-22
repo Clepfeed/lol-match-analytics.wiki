@@ -9,10 +9,10 @@ python -m pytest -q
 The suite is offline and does not require a Riot API key or network access. Current verified result on `main`:
 
 ```text
-45 passed, 37 subtests passed
+49 passed, 37 subtests passed
 ```
 
-**45 tests (+37 subtests)** are collected from 9 test modules. Pytest configuration lives in `pyproject.toml` (`testpaths = ["tests"]`, `python_files = ["test_*.py"]`, `addopts = "-ra"`).
+**49 tests (+37 subtests)** are collected from 9 test modules. Pytest configuration lives in `pyproject.toml` (`testpaths = ["tests"]`, `python_files = ["test_*.py"]`, `addopts = "-ra"`).
 
 ## Test modules and coverage
 
@@ -24,9 +24,9 @@ The suite is offline and does not require a Riot API key or network access. Curr
 | `tests/test_cpi.py` | 5 | CPI old-CSV compatibility (missing newer columns defaults), personal bounties + team-bounty presence effect on Combat, team-context penalty skipped when base CPI ≥ 58, death-weighted E-reset behavior, explanation text matches current features (no `v2.0` label) |
 | `tests/test_date_range.py` | 9 | Frame drift/nearest frame selection, `reached_31m` requires an actual 31m frame, clustered kill/team/objective bounties and separation, presence percentage `None` without team bounties, red-side objective bounty ownership, death timing with nearest/at-or-before frames, Horde/Atakhan objective death timing, opt-in unfiltered fallback, account cache reuse + 24h refresh |
 | `tests/test_export_schema.py` | 5 | **141-column schema contract**: `build_match_row` canonical column order from `match_core.schema.EXPORT_COLUMNS`, shared row-builder identity across both wrappers, actual count-exporter CSV columns, dashboard knowledge of new numeric columns, reading/merging full + legacy CSV schemas |
-| `tests/test_dashboard_datasets.py` | 3 | Account parsing from date-range filenames for all queues (`solo/ranked/normal/both/all`), count/legacy date-range filename parsing, `Main account (all CSVs)` merging date-range + count exports |
+| `tests/test_dashboard_datasets.py` | 4 | Account parsing from date-range filenames for all queues (`solo/ranked/normal/both/all`), count/legacy date-range filename parsing, `Main account (all CSVs)` merging date-range + count exports, chronological session metric recomputation across merged exports |
 | `tests/test_ui_schema_sync.py` | 3 | Parses `DETAIL_GROUPS` and `DETAIL_HIDDEN_COLUMNS` in `dashboard/static/app.js`: all 141 export columns are covered (groups or hidden), no group/hidden overlap, hidden list matches `match_core.schema.UI_DETAIL_HIDDEN_COLUMNS`, no dead keys |
-| `tests/test_dashboard_api.py` | 7 | Flask test client with temp `exports/` + `params.txt`: `/api/datasets`, `/api/data`, `/api/export` CSV/XLSX + ids/date filters, `/api/cpi-export`, `/api/settings` read/write, `/api/export/run` + `/api/export/status/<job_id>` with mocked `subprocess.Popen`, old incomplete CSV read, multiple accounts listing |
+| `tests/test_dashboard_api.py` | 10 | Flask test client with temp `exports/` + `params.txt`: `/api/datasets`, `/api/data`, `/api/export` CSV/XLSX + ids/date filters, `/api/cpi-export`, `/api/settings` read/write, `/api/export/run` + `/api/export/status/<job_id>` with mocked `subprocess.Popen`, old incomplete CSV read, multiple accounts listing, standard spell icon fallback, local match-date timezone offset, Data Dragon version refresh when `versions.json` changes |
 
 Subtest counts (37 total) come from repeated `unittest.subTest` cases such as queue-name parsing and CSV column checks.
 

@@ -4,6 +4,15 @@ This page records changes to the analytics, scoring logic, export schema, and ar
 
 Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
 
+## Dashboard polish: session context, exports and chart labels (`dc4f74f`, `023cdc3`)
+
+- Match cards now show the local match date before the time and a `game N in session` tag; session metrics are recomputed chronologically across merged `Main account (all CSVs)` exports.
+- Data Dragon metadata refreshes automatically when the cached `versions.json` changes; regular dashboard CSV/XLSX downloads no longer include CPI helper columns.
+- Added multi-select and CSV export (games/wins/losses + stats) to the **All champions** view.
+- Sidebar winrate trend chart now has axes, a legend, and tooltips; missing values sort last in both directions.
+- Match detail formatting fixes: item diff, local date offset, standard spell icons, hidden derived fields, and preserved `BOTTOM` role label.
+- Expanded the test suite to **49 tests (+37 subtests)** and refreshed all 17 screenshots in `docs/images/`.
+
 ## License transition — GNU AGPL-3.0
 
 - Switched the project license from MIT to **GNU AGPL-3.0** (`AGPL-3.0-only`) and added the Riot Games Legal Jibber Jabber notice.

@@ -111,7 +111,7 @@ Queue priority for `main_date_range.py` is `--queue` → file `queue` → `ranke
 | `GET /` | Serves `index.html` |
 | `GET /api/datasets` | Lists CSV datasets + special `__all__` (`All CSV (deduped)`) and `__main__` (`Main account (all CSVs)`) with metadata and default selection |
 | `GET /api/data?dataset=...` | Returns normalized records, CPI columns, schema metadata, `dataset_meta`, `params_account`, `meta` |
-| `POST /api/export` | Exports selected/filtered/range rows as CSV or XLSX with CPI columns |
+| `POST /api/export` | Exports selected/filtered/range rows as CSV or XLSX using the clean export schema (regular downloads do not include CPI helper columns; use `/api/cpi-export` for CPI outputs) |
 | `GET /api/settings` | Reads dashboard settings from `params.txt` |
 | `POST /api/settings` | Validates and writes settings (normalizing API key) to `params.txt` |
 | `POST /api/export/run` | Validates settings, saves or writes a job config, creates a job, starts `run_export_job` |

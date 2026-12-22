@@ -24,7 +24,7 @@ The dataset selector can show three kinds of entries:
    - count-mode names: `stats_<Name>_<Tag>_<YYYYMMDD_HHMMSS>.csv` (repeated trailing timestamps are stripped);
    - custom-named exports, which fall back to the `riot_id` from `params.txt` when the filename does not start with `stats_`.
 4. Matches the parsed account against `params.txt` `riot_id` **case-insensitively** (including the tag).
-5. Merges all matching files with `combine_frames()`: deduplicates by `match_id` (more non-null fields wins, then newer `source_mtime`) and sorts by `game_start_timestamp` descending.
+5. Merges all matching files with `combine_frames()`: deduplicates by `match_id` (more non-null fields wins, then newer `source_mtime`), sorts by `game_start_timestamp` descending, and recomputes session metrics (`game_number_in_session`, `minutes_since_last_game`) chronologically across the merged history.
 
 This lets a single `Main account (all CSVs)` dataset combine count-mode history with multiple date-range exports and queue modes, even when older exports have a slightly different filename convention.
 
@@ -40,7 +40,7 @@ Performance charts switch between winrate, KDA, CS/min, damage, CPI, champions, 
 
 ## Aggregated stats
 
-Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button, with period tabs, sorting, and an all-statistics toggle for numeric/boolean export columns.
+Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button, with period tabs, sorting, multi-select CSV export (games/wins/losses + stats), and an all-statistics toggle for numeric/boolean export columns.
 
 ## Match history
 
@@ -59,7 +59,7 @@ Click any match to expand it:
 
 The expanded view contains:
 
-- match header with champion, queue, duration, KDA, CS/min, KP, items, opponent, and CPI ring;
+- match header with champion, queue, local date/time, session game number, duration, KDA, CS/min, KP, items, opponent, and CPI ring;
 - five-pillar CPI bars plus modifiers: weak-link penalty, team context, **Bounty / clutch impact** (`cpi_bounty_adj`), and DGR;
 - both team compositions with champion icons;
 - final inventory note and items;
@@ -72,7 +72,7 @@ All 141 export columns are accounted for in `dashboard/static/app.js` by either 
 
 ## Exports
 
-- Download selected, filtered, or all matches as CSV/XLSX with CPI columns.
+- Download selected, filtered, or all matches as CSV/XLSX (regular downloads keep the clean export schema without CPI helper columns).
 - Export a date range.
 - **CPI export**: extended CSV (`match_id,cpi,L,E,C,D,O,weak_link_pen,team_ctx`), simple `match_id,cpi`, or TXT `match_id -- CPI`, followed by an explanation window with a copy button.
 - Excel exports strip timezone info only for the output copy; CSV is written UTF-8 with BOM.
@@ -145,7 +145,7 @@ The dashboard does not pass `--allow-unfiltered-fallback`, so the CLI default (f
 
 ![Champion stats list](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_list.png)
 
-*Champion stats page: summary cards, period tabs, sortable champion list, and all-statistics toggle.*
+*Champion stats page: summary cards, period tabs, sortable champion list, multi-select with CSV export, and all-statistics toggle.*
 
 ![Champion detail](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_detail.png)
 

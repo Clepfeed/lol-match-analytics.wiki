@@ -10,7 +10,7 @@ The project:
 - calculates a role-aware **CPI** (Composite Performance Index) in `dashboard/cpi.py`;
 - exports CSV/XLSX reports atomically, with backups every 25 matches in `backups/`, opt-in `--allow-unfiltered-fallback`, and `_partial` exports on `Ctrl+C`;
 - serves a modular Flask + Chart.js dashboard (`dashboard/cpi.py`, `store.py`, `jobs.py`, `app.py`) with `Main account (all CSVs)` merging;
-- ships with **45 offline tests (+37 subtests)** and a GitHub Actions CI workflow that runs `pytest` on Python 3.11/3.12 and checks the JS syntax with `node --check dashboard/static/app.js`.
+- ships with **49 offline tests (+37 subtests)** and a GitHub Actions CI workflow that runs `pytest` on Python 3.11/3.12 and checks the JS syntax with `node --check dashboard/static/app.js`.
 
 ## At a glance
 
@@ -19,7 +19,7 @@ The project:
 | Export schema | **141 columns** = 139 match fields + 2 session/tilt columns, defined in `match_core/schema.py` |
 | Exporters | Thin `main.py` (count mode) and `main_date_range.py` (date-range mode) over shared `match_core/exporter.py` |
 | Dashboard | Flask app factory in `dashboard/app.py` + `store.py`, `cpi.py`, `jobs.py`, Vanilla JS + Chart.js 4.4 |
-| Tests | **45 passed, 37 subtests passed** via `python -m pytest -q` |
+| Tests | **49 passed, 37 subtests passed** via `python -m pytest -q` |
 | CI | GitHub Actions, Ubuntu, Python 3.11/3.12, `node --check dashboard/static/app.js`, `python -m pytest -q` |
 | Local data | `exports/`, `backups/`, `.cache/` (accounts, matches, timelines, Data Dragon), `logs/` |
 

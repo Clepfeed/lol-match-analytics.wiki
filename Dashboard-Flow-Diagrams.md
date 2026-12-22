@@ -51,7 +51,7 @@ flowchart TD
     E --> F["read_params(params_file).riot_id"]
     F --> G["account_from_filename(name) for each file<br/>supports solo/ranked/normal/both/all,<br/>count, legacy date-range and custom names"]
     G --> H["Keep files whose parsed account matches<br/>params riot_id case-insensitively<br/>(tag included)"]
-    H --> I["combine_frames(matching frames)<br/>dedupe by match_id + sort by timestamp desc"]
+    H --> I["combine_frames(matching frames)<br/>dedupe by match_id + sort by timestamp desc<br/>recompute session metrics chronologically"]
     D --> J["Build metadata (dataset_meta)<br/>rows, wins, dates, region, mtime"]
     I --> J
     J --> K["Return datasets + default selection<br/>(datasets dropdown feeds /api/data?dataset=...)"]

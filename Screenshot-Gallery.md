@@ -1,6 +1,6 @@
 # Screenshot Gallery
 
-All screenshots are captured from the running dashboard using real exported match data. Use the dataset selector to switch between an individual CSV, **All CSV (deduped)** (`__all__`), and **Main account (all CSVs)** (`__main__`), which merges every export of the `riot_id` in `params.txt` across queues and filename formats.
+All screenshots are captured from the running dashboard using real exported match data. Use the dataset selector to switch between an individual CSV, **All CSV (deduped)** (`__all__`), and **Main account (all CSVs)** (`__main__`), which merges every export of the `riot_id` in `params.txt` across queues and filename formats and recomputes session game numbers chronologically.
 
 Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide](Dashboard-Guide)
 
@@ -40,7 +40,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Filtered results](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/filtered_results.png)
 
-*Applied filters: 3 conditions active, 22 winning Xayah games with CPI ≥ 60, updated summary cards.*
+*Applied filters: 3 conditions active, 24 winning Xayah games with CPI ≥ 60, updated summary cards.*
 
 ![Sort panel](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/sort_panel.png)
 
@@ -54,7 +54,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Champion stats list](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_list.png)
 
-*Full Champion stats page: summary cards, period tabs, sortable champion list, and all-statistics toggle.*
+*Full Champion stats page: summary cards, period tabs, sortable champion list, multi-select with CSV export, and all-statistics toggle.*
 
 ![Champion stats detail](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_detail.png)
 
