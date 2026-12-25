@@ -58,7 +58,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Champion stats detail](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_detail.png)
 
-*Champion detail page: stats cards, winrate/KDA/CS trend chart, matchup table, and recent matches.*
+*Champion detail page: stats cards, winrate/KDA/CS trend chart, rune matchups and summoner spell matchups (games, winrate, KDA, CS/M, pick rate), lane-opponent matchups, and recent matches.*
 
 ## CPI export
 

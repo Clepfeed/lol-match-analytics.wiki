@@ -42,6 +42,8 @@ Performance charts switch between winrate, KDA, CS/min, damage, CPI, champions, 
 
 Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button, with period tabs, sorting, multi-select CSV export (games/wins/losses + stats), and an all-statistics toggle for numeric/boolean export columns.
 
+Opening a champion shows the detailed view: summary cards, a winrate/KDA/CS trend chart, **Rune matchups** (games, winrate, KDA, CS/M, pick rate per primary rune), **Summoner spell matchups** (the same stats per spell pair with spell icons), lane-opponent matchups, and recent matches. The tables follow the active period tab (all time, 7/30/90 days, patch, or custom dates).
+
 ## Match history
 
 - Filter by champion, role, queue, result, side, patch, lane opponent, game mode, date, and numeric metrics.
@@ -149,7 +151,7 @@ The dashboard does not pass `--allow-unfiltered-fallback`, so the CLI default (f
 
 ![Champion detail](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_detail.png)
 
-*Champion detail: trend chart, matchups table, and recent matches.*
+*Champion detail: trend chart, rune and summoner spell matchup tables with winrate and pick rate, lane matchups, and recent matches.*
 
 ### CPI export
 
