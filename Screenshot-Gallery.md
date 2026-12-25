@@ -58,7 +58,11 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Champion stats detail](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_detail.png)
 
-*Champion detail page: stats cards, winrate/KDA/CS trend chart, rune matchups and summoner spell matchups (games, winrate, KDA, CS/M, pick rate), lane-opponent matchups, and recent matches.*
+*Champion detail page: stats cards, winrate/KDA/CS trend chart, **Runes** and **Summoner spells** tables (games, winrate, KDA, CS/M, pick rate), **Opponents**, and recent matches.*
+
+![Champion detail filtered by spell combo](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/champion_stats_filtered.png)
+
+*Clicking a table row (for example Barrier + Flash) opens the same champion detail view filtered to only those matches. A filter bar shows the active selection with a reset button, and every card, chart, and table recalculates for that selection.*
 
 ## CPI export
 
