@@ -4,6 +4,14 @@ This page records changes to the analytics, scoring logic, export schema, and ar
 
 Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
 
+## Telemetry audit fixes (EUW1_8088001971)
+
+- Fixed `sup_roam_presence_15_pct` / `sup_mid_top_presence_15_pct`: both now use the same available-frames 2–14m denominator as `ally_sup_*` presence; `sup_mid_top` uses the same corridor-or-proximity logic as `ally_sup_mid + ally_sup_top`, and `sup_roam` no longer counts river-bush frames near the ADC as roams (EUW1_8088001971: roam `33.33% → 15.38%`, mid+top `0% → 7.69%`).
+- Fixed `opp_cs_during_my_deaths` / `opp_gold_during_my_deaths`: respawn timers are estimated by champion level and scaled to `totalTimeSpentDead`; opponent growth is weighted by exact death-interval overlap with each minute frame (merged overlaps, max 100% per minute). EUW1_8088001971: `opp_gold_during_my_deaths` `5048 → 2253.3`, `opp_cs_during_my_deaths` `5 → 2.0`.
+- Challenges: when the `challenges` dict exists but Riot omits zero-valued keys, missing fields default to `False`/`0`/`0.0` (`had_afk_teammate = False`, `control_ward_river_enemy_half_pct = 0.0`, `kills_on_laners_early_jg = 0`). `controlWardTimeCoverageInRiverOrEnemyHalf` is confirmed as a `0..1` fraction and converted with `round(val × 100, 2)`.
+- Rounded float challenge metrics: `effective_heal_and_shielding` to 1 decimal (`1712.019… → 1712.0`), `vision_score_adv_lane_opp` to 3 decimals (`0.113962… → 0.114`).
+- UI: role-specific empty fields now show inline hints (`только для SUPPORT` / `только для JUNGLE` / `только для лайнеров`); refreshed screenshots and regenerated CSV from cache. Tests: **68 passed, 37 subtests passed**.
+
 ## Telemetry expansion: lane pressure, Challenges, death cost & macro
 
 - Expanded the unified export schema from 141 to **195 columns** (193 per-match + 2 session/tilt) with **54 new telemetry columns**; exporters still write clean telemetry only — no `cpi`, `score`, or `L/E/C/D/O` columns in `stats_*.csv`.

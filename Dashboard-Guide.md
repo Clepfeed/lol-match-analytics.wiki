@@ -76,7 +76,7 @@ The expanded view contains:
 
 - match header with champion, queue, local date/time, session game number, duration, KDA, CS/min, KP, lane balance / dead time / ward coverage columns, items, opponent, and CPI ring;
 - five-pillar CPI bars plus modifiers: weak-link penalty, team context, **Bounty / clutch impact** (`cpi_bounty_adj`), and DGR;
-- **Давление на линиях 0–15м** — presence table for ally/enemy JG/SUP by TOP/MID/BOT, `my_lane_support_balance_15_pct`, event-based `*_my_lane_kp_15`, support roam and jungle pressure;
+- **Давление на линиях 0–15м** — presence table for ally/enemy JG/SUP by TOP/MID/BOT, `my_lane_support_balance_15_pct`, event-based `*_my_lane_kp_15`, support roam and jungle pressure. Role-specific fields that are `None` for the current role show an inline hint (`только для SUPPORT`, `только для JUNGLE`, `только для лайнеров`) instead of a bare dash;
 - **Ранний темп и Механика (10м / Challenges)** — 10m CS, max CS/level lead, laning advantages, control-ward coverage, skillshots, heal/shield, saves, steals, and AFK flag;
 - **Цена смертей, Ресеты и Макро** — dead time, opponent CS/gold during deaths, 1400g hoarding, estimated recalls, first dragon/voidgrubs presence, enemy-half presence after 15m, ally distance, and cluster bounties;
 - both team compositions with champion icons;

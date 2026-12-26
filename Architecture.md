@@ -170,7 +170,7 @@ lol-match-analytics/
 │   ├── test_cpi.py                # CPI formula and compatibility tests
 │   ├── test_date_range.py         # Frames, bounties, death timing, cache/fallback tests
 │   ├── test_export_schema.py      # 195-column schema contract + dashboard ingestion
-│   ├── test_telemetry.py          # SR zones, lane presence, Challenges, death/macro, no-CPI CSV, old/new CSV
+│   ├── test_telemetry.py          # SR zones, lane presence, Challenges, proportional death/macro, no-CPI CSV, old/new CSV
 │   ├── test_ui_schema_sync.py     # 100% UI coverage of EXPORT_COLUMNS / no dead keys
 │   ├── test_dashboard_api.py      # Flask API, settings, jobs, legacy CSV
 │   └── test_dashboard_datasets.py # Account filename parsing and Main-account merging
