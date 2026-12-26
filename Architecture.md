@@ -19,7 +19,7 @@ Raw Match + Timeline JSON (.cache/matches, .cache/timelines)
 match_core/timeline.py -> match_core/exporter.py (process_matches)
         |
         v
-141-column rows validated by match_core/schema.py
+195-column rows validated by match_core/schema.py
         |
         v
 CSV / XLSX exports (exports/, _partial on Ctrl+C)
@@ -38,19 +38,19 @@ dashboard/app.py (Flask routes + create_app) -> dashboard/static/ (Chart.js UI)
 
 | Module | Responsibility |
 | --- | --- |
-| `match_core/schema.py` | Single source of truth for the **141-column** export schema: `EXPORT_COLUMNS`, `SESSION_COLUMNS` (2 tilt/session columns), `BASE_EXPORT_COLUMNS` (139 match fields), `NUMERIC_COLUMNS`, `BOOL_COLUMNS`, `LEGACY_HIDDEN_COLUMNS`, `COLUMN_RENAMES`, `UI_DETAIL_HIDDEN_COLUMNS`, plus `validate_row_columns()` / `order_match_row()` |
+| `match_core/schema.py` | Single source of truth for the **195-column** export schema: `EXPORT_COLUMNS`, `SESSION_COLUMNS` (2 tilt/session columns), `BASE_EXPORT_COLUMNS` (193 match fields), `NUMERIC_COLUMNS`, `BOOL_COLUMNS`, `LEGACY_HIDDEN_COLUMNS`, `COLUMN_RENAMES`, `UI_DETAIL_HIDDEN_COLUMNS`, plus `validate_row_columns()` / `order_match_row()` |
 | `match_core/config.py` | `params.txt` parsing (`load_params_file`, `discover_params_file`), aliases (`PARAM_ALIASES`, `KNOWN_PARAMS`), API-key normalization, `.env`/env reading, local-date parsing, and dashboard settings read/validation/write (`read_params`, `current_settings`, `validate_settings`, `update_params_file`) |
 | `match_core/riot_api.py` | `RiotRateLimiter`, `RiotApiClient`, atomic JSON cache helpers, Data Dragon cache (24h versions TTL, stale fallback on network error), account cache (`.cache/accounts.json`, 24h TTL), `resolve_account_identity`, `get_puuid_global`, `detect_match_region`, `iter_match_ids`, `iter_match_ids_with_fallback` |
-| `match_core/timeline.py` | Shared constants (`ROLE_MAP`, `QUEUE_NAMES`, `SPELL_MAP`, `SR_RANKED_QUEUES`, `SR_NORMAL_QUEUES`, `SR_ALL_QUEUES`, `QUEUE_MODE_IDS`), `FrameLookup`, `format_duration`, and `parse_timeline_extended` with 15m/31m snapshots, death analysis, item spikes, kill/team/objective bounties |
+| `match_core/timeline.py` | Shared constants (`ROLE_MAP`, `QUEUE_NAMES`, `SPELL_MAP`, `SR_RANKED_QUEUES`, `SR_NORMAL_QUEUES`, `SR_ALL_QUEUES`, `QUEUE_MODE_IDS`), `FrameLookup`, `format_duration`, `classify_sr_zone`, lane-presence/event-KP helpers, death-cost/reset/macro helpers, and `parse_timeline_extended` with 15m/31m snapshots, death analysis, item spikes, kill/team/objective bounties, and new telemetry metrics |
 | `match_core/exporter.py` | `resolve_duration_seconds`, `build_role_to_pids`, `calculate_tilt_metrics`, `build_match_row`, `resolve_output_filename`, `write_dataframe_csv_atomic`, `save_match_export`, `make_backup_path`, and the shared `process_matches(...)` download/filter/parse/progress/backup loop used by both exporters |
 
 The CLI wrappers keep the user-facing argparse definitions and re-export the core functions (`discover_params_file`, `load_params_file`, `normalize_api_key`, `resolve_output_filename`, `parse_timeline_extended`, `RiotRateLimiter`, `RiotApiClient`, `resolve_account_identity`, `iter_match_ids_with_fallback`, `get_cached_json`, `build_match_row`, `calculate_tilt_metrics`, `save_match_export`, etc.) for compatibility. When `main()` calls `process_matches(...)`, it passes its current module-level collaborators explicitly (`get_cached_json`, `build_match_row`, `save_match_export`), so test monkeypatching works through the wrappers.
 
 ## Single Source of Truth (`match_core/schema.py`)
 
-`EXPORT_COLUMNS` in `match_core/schema.py` defines the exact **141 column names and order**:
+`EXPORT_COLUMNS` in `match_core/schema.py` defines the exact **195 column names and order**:
 
-- **139 per-match fields** built by `build_match_row()`; the returned row is validated and ordered against `BASE_EXPORT_COLUMNS`.
+- **193 per-match fields** built by `build_match_row()`; the returned row is validated and ordered against `BASE_EXPORT_COLUMNS`.
 - **2 session/tilt columns** (`minutes_since_last_game`, `game_number_in_session`) added by `calculate_tilt_metrics()`, which then orders the full row against `EXPORT_COLUMNS`.
 
 Both exporters call the same `build_match_row()`, `calculate_tilt_metrics()`, and `process_matches()` pipeline, so count-mode and date-range CSVs always have identical schema and metric semantics.
@@ -128,7 +128,7 @@ Routes use `Cache-Control: no-store` for `/api/*`. `create_app` accepts temporar
 lol-match-analytics/
 ├── match_core/
 │   ├── __init__.py
-│   ├── schema.py                  # 141-column schema, numeric/bool lists, UI hidden fields
+│   ├── schema.py                  # 195-column schema, numeric/bool lists, UI hidden fields
 │   ├── config.py                  # params.txt, aliases, .env/API key, dashboard settings
 │   ├── riot_api.py                # rate limiter, Riot API client, caches, account identity
 │   ├── timeline.py                # timeline metrics, bounties, shared game constants
@@ -169,10 +169,11 @@ lol-match-analytics/
 │   ├── test_timeline.py           # Offline timeline parser tests
 │   ├── test_cpi.py                # CPI formula and compatibility tests
 │   ├── test_date_range.py         # Frames, bounties, death timing, cache/fallback tests
-│   ├── test_export_schema.py      # 141-column schema contract + dashboard ingestion
+│   ├── test_export_schema.py      # 195-column schema contract + dashboard ingestion
+│   ├── test_telemetry.py          # SR zones, lane presence, Challenges, death/macro, no-CPI CSV, old/new CSV
 │   ├── test_ui_schema_sync.py     # 100% UI coverage of EXPORT_COLUMNS / no dead keys
 │   ├── test_dashboard_api.py      # Flask API, settings, jobs, legacy CSV
 │   └── test_dashboard_datasets.py # Account filename parsing and Main-account merging
 └── docs/
-    └── images/                    # 17 UI screenshots used in README / Wiki
+    └── images/                    # 20 UI screenshots used in README / Wiki
 ```

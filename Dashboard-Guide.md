@@ -34,9 +34,19 @@ This lets a single `Main account (all CSVs)` dataset combine count-mode history 
 - Responsive W/L form pills in the sidebar: the number of pills adapts to sidebar width (up to two rows) and updates when the window or panel is resized.
 - Ranked card with rolling chart, average score, and streak.
 
+## Telemetry overview
+
+Below the main summary cards the dashboard renders three telemetry overview cards (computed from the current filtered selection):
+
+- **Давление на линиях 0–15м** — lane balance, ally/enemy jungler and support presence on your lane, support roam, jungle lane pressure.
+- **Ранний темп и механика (10м / Challenges)** — 10-minute lane/jungle CS, max CS/level lead, laning advantages, control-ward river/enemy-half coverage, skillshot dodge/land, effective heal/shield, saves, and AFK-teammate share.
+- **Цена смертей, ресеты и макро** — dead time, opponent CS/gold gained during your deaths, 1400g hoarding, estimated recalls, first dragon/voidgrubs presence, enemy-half presence after 15m, average distance to nearest ally, and bounty totals.
+
+The `?` button opens the **Как читать телеметрию** reference modal. Old CSVs without the new columns render `—` without errors.
+
 ## Charts
 
-Performance charts switch between winrate, KDA, CS/min, damage, CPI, champions, and roles, with configurable rolling window and number of recent matches.
+Performance charts switch between winrate, KDA, CS/min, damage, CPI, **Telemetry**, champions, and roles, with configurable rolling window and number of recent matches. The Telemetry tab has sub-tabs for lane balance, support roam, jungle pressure, dead time, ward river/enemy coverage, 1400g hoarding, enemy-half presence, distance to nearest ally, and recalls.
 
 ## Aggregated stats
 
@@ -48,7 +58,8 @@ Clicking any row in **Runes**, **Summoner spells**, or **Opponents** opens the s
 
 ## Match history
 
-- Filter by champion, role, queue, result, side, patch, lane opponent, game mode, date, and numeric metrics.
+- Filter by champion, role, queue, result, side, patch, lane opponent, game mode, date, and numeric metrics — including all new telemetry metrics (lane presence, Challenges, death cost/macro) and boolean filters for `had_afk_teammate`, `first_dragon_presence`, `first_voidgrubs_presence`.
+- Quick **Скрыть 4v5 с АФК** checkbox hides matches where `had_afk_teammate == True`; matches with an AFK teammate also show a `[4v5 AFK]` badge.
 - Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `contains`, `not contains`.
 - Multi-field sorting like a database table.
 - Text search across champion, opponent, match ID, team compositions, queue, and patch.
@@ -63,16 +74,19 @@ Click any match to expand it:
 
 The expanded view contains:
 
-- match header with champion, queue, local date/time, session game number, duration, KDA, CS/min, KP, items, opponent, and CPI ring;
+- match header with champion, queue, local date/time, session game number, duration, KDA, CS/min, KP, lane balance / dead time / ward coverage columns, items, opponent, and CPI ring;
 - five-pillar CPI bars plus modifiers: weak-link penalty, team context, **Bounty / clutch impact** (`cpi_bounty_adj`), and DGR;
+- **Давление на линиях 0–15м** — presence table for ally/enemy JG/SUP by TOP/MID/BOT, `my_lane_support_balance_15_pct`, event-based `*_my_lane_kp_15`, support roam and jungle pressure;
+- **Ранний темп и Механика (10м / Challenges)** — 10m CS, max CS/level lead, laning advantages, control-ward coverage, skillshots, heal/shield, saves, steals, and AFK flag;
+- **Цена смертей, Ресеты и Макро** — dead time, opponent CS/gold during deaths, 1400g hoarding, estimated recalls, first dragon/voidgrubs presence, enemy-half presence after 15m, ally distance, and cluster bounties;
 - both team compositions with champion icons;
 - final inventory note and items;
 - CPI score card with every modifier;
-- grouped metric cards defined in `DETAIL_GROUPS`: **CPI score**, **Combat**, **Economy**, **Vision**, **Objectives**, **Deaths & mistakes**, **Tempo & spikes**, **Lane & team**, **Runes & spells**, and **Session**.
+- grouped metric cards defined in `DETAIL_GROUPS`: **CPI score**, **Combat**, **Economy**, **Vision**, **Objectives**, **Deaths & mistakes**, **Tempo & spikes**, **Lane & team**, **Lane pressure 0–15m**, **Early tempo & mechanics**, **Death cost, resets & macro**, **Runes & spells**, and **Session**.
 
 ### Clean "Other stats" grouping
 
-All 141 export columns are accounted for in `dashboard/static/app.js` by either a labeled group in `DETAIL_GROUPS` or the explicit `DETAIL_HIDDEN_COLUMNS` list (mirrored by `match_core.schema.UI_DETAIL_HIDDEN_COLUMNS`). Raw inventory IDs `item0..item7`, team lineups `my_team` / `enemy_team`, and duplicate/service fields (`champion`, `win`, `duration_formatted`, `game_start_timestamp`, `queue_id`, `summoner_spell_1`, `summoner_spell_2`) are intentionally hidden from "Other stats" because they are already shown in the match header/inventory/compositions or are redundant. Remaining useful columns such as `cs_at_31`, `gold_at_31`, `level_at_31`, `reached_31m`, `gold_diff_at_15/31`, `cs_diff_at_15/31`, `level_diff_at_15/31`, `primary_rune`, and `summoner_spells` are placed in labeled groups with human-readable captions. `tests/test_ui_schema_sync.py` enforces this sync.
+All 195 export columns are accounted for in `dashboard/static/app.js` by either a labeled group in `DETAIL_GROUPS` or the explicit `DETAIL_HIDDEN_COLUMNS` list (mirrored by `match_core.schema.UI_DETAIL_HIDDEN_COLUMNS`). Raw inventory IDs `item0..item7`, team lineups `my_team` / `enemy_team`, and duplicate/service fields (`champion`, `win`, `duration_formatted`, `game_start_timestamp`, `queue_id`, `summoner_spell_1`, `summoner_spell_2`) are intentionally hidden from "Other stats" because they are already shown in the match header/inventory/compositions or are redundant. Remaining useful columns such as `cs_at_31`, `gold_at_31`, `level_at_31`, `reached_31m`, `gold_diff_at_15/31`, `cs_diff_at_15/31`, `level_diff_at_15/31`, `primary_rune`, and `summoner_spells` are placed in labeled groups with human-readable captions. `tests/test_ui_schema_sync.py` enforces this sync.
 
 ## Exports
 
@@ -117,6 +131,10 @@ The dashboard does not pass `--allow-unfiltered-fallback`, so the CLI default (f
 
 *CPI chart with pillar sub-tabs: Score, Laning, Economy, Combat, Discipline, Objectives.*
 
+![Telemetry chart](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/charts_telemetry.png)
+
+*Telemetry chart with sub-tabs: Lane balance, SUP roam, JG pressure, Dead time, Ward river/enemy, Hoarding 1400g, Enemy half 15m+, Dist to ally 15m+, Recalls.*
+
 ![Roles chart](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/charts_roles.png)
 
 *Games and winrate by role.*
@@ -140,6 +158,10 @@ The dashboard does not pass `--allow-unfiltered-fallback`, so the CLI default (f
 *Match list sorted by the configured multi-level sort.*
 
 ### Match drill-down
+
+![Match details telemetry blocks](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_telemetry.png)
+
+*Expanded match: early tempo & mechanics (Challenges), death cost/resets/macro, bounties, teams, inventory, and grouped metric cards.*
 
 ![Match details lower metrics](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_metrics.png)
 

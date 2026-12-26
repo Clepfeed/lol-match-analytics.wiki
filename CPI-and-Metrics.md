@@ -154,7 +154,7 @@ Change history: **[Patch Notes](Patch-Notes)**.
 
 ## Metric set
 
-The unified export schema has **141 columns total**: **139 per-match fields** plus **2 session/tilt columns** (`minutes_since_last_game`, `game_number_in_session`). The count and date-range exporters share the same row builder and session metric function, and `match_core/schema.py` validates/orders the output, guaranteeing column parity between both exporters.
+The unified export schema has **195 columns total**: **193 per-match fields** plus **2 session/tilt columns** (`minutes_since_last_game`, `game_number_in_session`). The count and date-range exporters share the same row builder and session metric function, and `match_core/schema.py` validates/orders the output, guaranteeing column parity between both exporters. The CSV contains **clean telemetry only** — no `cpi`, `score`, or `L/E/C/D/O` columns are written by the exporters.
 
 Columns cover:
 
@@ -168,7 +168,34 @@ Columns cover:
 - **Timeline snapshots at 15m and 31m**: kills/deaths/assists, opponent stats, player-vs-opponent gold/CS/level diffs, team gold diffs, all five role gold diffs, macro objective counts, `reached_31m`, `cs_at_31`, `gold_at_31`, `level_at_31`.
 - **Spikes**: level 6 timing, first two completed item timings, item timing diff vs opponent.
 - **Inventory & teams**: `item0`–`item7`, ally and enemy team compositions.
+- **Lane pressure 0–15m (SR 5v5)**: `ally_jg_top_presence_15_pct`, `ally_jg_mid_presence_15_pct`, `ally_jg_bot_presence_15_pct`, `enemy_jg_top_presence_15_pct`, `enemy_jg_mid_presence_15_pct`, `enemy_jg_bot_presence_15_pct`, `ally_sup_top_presence_15_pct`, `ally_sup_mid_presence_15_pct`, `ally_sup_bot_presence_15_pct`, `enemy_sup_top_presence_15_pct`, `enemy_sup_mid_presence_15_pct`, `enemy_sup_bot_presence_15_pct`; event-based lane KP for laners: `ally_jg_my_lane_presence_15_pct`, `enemy_jg_my_lane_presence_15_pct`, `ally_sup_my_lane_presence_15_pct`, `enemy_sup_my_lane_presence_15_pct`, `my_lane_support_balance_15_pct`, `ally_jg_my_lane_kp_15`, `enemy_jg_my_lane_kp_15`, `ally_sup_my_lane_kp_15`, `enemy_sup_my_lane_kp_15`; self roam/pressure: `sup_roam_presence_15_pct`, `sup_mid_top_presence_15_pct`, `jg_lane_pressure_15_pct`.
+- **Early tempo & mechanics (Challenges)**: `had_afk_teammate`, `lane_minions_first_10m`, `jungle_cs_first_10m`, `enemy_jg_monsters_stolen`, `scuttle_crab_kills`, `max_cs_adv_lane_opp`, `max_lvl_lead_lane_opp`, `early_laning_adv`, `laning_adv`, `effective_heal_and_shielding`, `save_ally_from_death`, `immobilize_and_kill_with_ally`, `control_ward_river_enemy_half_pct` (normalized from `0..1` fraction to `0..100%`), `vision_score_adv_lane_opp`, `dodge_skillshots_small_window`, `land_skillshots_early`, `outnumbered_kills`, `kills_on_laners_early_jg`, `kills_on_other_lanes_early`, `epic_monster_steals`.
+- **Death cost, resets & macro**: `dead_time_seconds`, `dead_time_pct`, `opp_cs_during_my_deaths`, `opp_gold_during_my_deaths`, `hoarding_1400g_minutes_pct`, `recalls_estimated_count`, `first_dragon_presence`, `first_voidgrubs_presence`, `enemy_half_presence_after_15_pct`, `avg_dist_to_nearest_ally_after_15`.
 - **Session/tilt**: `minutes_since_last_game` and `game_number_in_session`; a gap over 150 minutes starts a new session, otherwise `minutes_since_last_game` is the non-negative gap from the previous game's end and `game_number_in_session` increments from `1`.
+
+## New telemetry metric definitions
+
+### Lane pressure 0–15m (Summoner's Rift 5v5 only)
+
+- **Map zones** (`classify_sr_zone`): `BLUE_BASE` (`x ≤ 3800 and y ≤ 3800`), `RED_BASE` (`x ≥ 11000 and y ≥ 11000`), `TOP` (`(x ≤ 3300 and y ≥ 4500) or (y ≥ 11500 and x ≤ 10500)`), `BOT` (`(y ≤ 3300 and x ≥ 4500) or (x ≥ 11500 and y ≤ 10500)`), `MID` (`|x − y| ≤ 1850 and 3800 ≤ (x+y)/2 ≤ 11000`), `RIVER` (`|x + y − 14870| ≤ 1900`, outside TOP/MID/BOT), `JUNGLE` (rest outside bases). Bases take priority.
+- **Presence 2–14m**: for each minute frame with timestamp in `[2:00, 15:00)` and each actor (`ally_jg`, `enemy_jg`, `ally_sup`, `enemy_sup`), a lane `L ∈ {TOP, MID, BOT}` counts as present when the actor is not in a base and is either in zone `L` or within `2500` units of that team's laner for lane `L` (no cross-lane MID mixing). Percent = present / available frames × 100.
+- **Event lane KP**: for laners (`TOP`, `MID`, `BOTTOM`), `CHAMPION_KILL` events with `timestamp ≤ 900000` are classified by exact event position into the player's lane. `*_my_lane_presence_15_pct` is the share of those lane kills where the actor got the kill or an assist; `*_my_lane_kp_15` is the raw count. `my_lane_support_balance_15_pct = (ally_jg + ally_sup) − (enemy_jg + enemy_sup)`. For `JUNGLE`/`SUPPORT` all `my_lane_*` fields are `None`.
+- **Roam/pressure**: `sup_roam_presence_15_pct` = share of non-base 2–14m frames outside `BOT` for `SUPPORT`; `sup_mid_top_presence_15_pct` = share in `MID+TOP` for `SUPPORT`; `jg_lane_pressure_15_pct` = share on `TOP+MID+BOT` for `JUNGLE`. Otherwise `None`.
+- Non-SR queues set all positional/lane metrics to `None`.
+
+### Challenges (`participant["challenges"]`)
+
+Extracted safely with `.get(...)` (missing → `None`): `had_afk_teammate` (`hadAfkTeammate`), `lane_minions_first_10m`, `jungle_cs_first_10m`, `enemy_jg_monsters_stolen`, `scuttle_crab_kills`, `max_cs_adv_lane_opp`, `max_lvl_lead_lane_opp`, `early_laning_adv`, `laning_adv`, `effective_heal_and_shielding`, `save_ally_from_death`, `immobilize_and_kill_with_ally`, `control_ward_river_enemy_half_pct` (fraction `0..1` → percent `0..100`), `vision_score_adv_lane_opp`, `dodge_skillshots_small_window`, `land_skillshots_early`, `outnumbered_kills`, `kills_on_laners_early_jg`, `kills_on_other_lanes_early`, `epic_monster_steals`.
+
+### Death cost, resets & macro
+
+- `dead_time_seconds = int(totalTimeSpentDead)`; `dead_time_pct = dead_time_seconds / max(1, duration_seconds) × 100`.
+- `opp_cs_during_my_deaths` / `opp_gold_during_my_deaths`: opponent CS/gold growth over minute frame intervals `[f_before .. f_after]` overlapping the player's deaths, deduplicated per interval (two deaths in one minute count once); `0` when there are no deaths; `None` without an opponent.
+- `hoarding_1400g_minutes_pct`: share of frames between `5:00` and `25:00` (while the match is running) with `currentGold ≥ 1400`.
+- `recalls_estimated_count`: estimated recalls/resets after `90_000` ms from base-frame episodes and `ITEM_PURCHASED` clusters separated by `≥ 45s`, excluding death windows; overlapping/nearby signals are merged.
+- `first_dragon_presence` / `first_voidgrubs_presence`: `True`/`False`/`None` — participation (kill/assist or distance `≤ 3500` on the nearest frame) in the first Dragon / first Horde (voidgrubs) kill; `None` if the objective was never taken.
+- `enemy_half_presence_after_15_pct`: share of non-base frames after `15:00` on the enemy half (`x + y > 14870` for Blue, `x + y < 14870` for Red).
+- `avg_dist_to_nearest_ally_after_15`: average distance to the nearest ally outside base on non-base frames after `15:00`.
 
 ## Timeline precision
 
@@ -180,13 +207,14 @@ Columns cover:
 - Deaths before objectives count when an enemy team takes a dragon/Baron/Rift Herald/Horde/Atakhan within `60` seconds after the death.
 - Item completed spikes ignore refunded purchases via `ITEM_UNDO`.
 - Objective death timing includes `HORDE` (voidgrubs) and `ATAKHAN` in addition to dragons, barons, and heralds.
+- New telemetry uses the same timestamp-indexed frames: lane presence uses frames in `[2:00, 15:00)`, death-cost intervals use the frame at-or-before and the next frame after each death, and first-objective presence uses the nearest frame within 30s (fallback to nearest frame).
 
 ## Developer Checklist: Adding or Updating a Metric
 
 1. **Schema first**: add/rename the column in `match_core/schema.py` (`EXPORT_COLUMNS`, and `NUMERIC_COLUMNS` or `BOOL_COLUMNS` if applicable; use `COLUMN_RENAMES` for backward-compatible renames and `LEGACY_HIDDEN_COLUMNS` for obsolete columns).
-2. **Exporter**: populate the field in `match_core/exporter.py` (`build_match_row` or `calculate_tilt_metrics`) or `match_core/timeline.py` (`parse_timeline_extended`). `build_match_row` validates the 139 base columns against `BASE_EXPORT_COLUMNS`; `calculate_tilt_metrics` orders all 141 against `EXPORT_COLUMNS`.
+2. **Exporter**: populate the field in `match_core/exporter.py` (`build_match_row` or `calculate_tilt_metrics`) or `match_core/timeline.py` (`parse_timeline_extended`). `build_match_row` validates the 193 base columns against `BASE_EXPORT_COLUMNS`; `calculate_tilt_metrics` orders all 195 against `EXPORT_COLUMNS`.
 3. **Dashboard ingestion**: only if needed — `dashboard/store.py` uses `NUMERIC_COLUMNS` / `BOOL_COLUMNS` / `COLUMN_RENAMES` from `match_core.schema` automatically.
 4. **UI**: add the field to a labeled `DETAIL_GROUPS` section in `dashboard/static/app.js`, or add it to **both** `UI_DETAIL_HIDDEN_COLUMNS` (`match_core/schema.py`) and `DETAIL_HIDDEN_COLUMNS` (`app.js`) if it is intentionally hidden from "Other stats". Bump `app.js?v=...` in `dashboard/static/index.html`.
 5. **CPI**: if the metric feeds CPI or another dashboard calculation, update `dashboard/cpi.py` (and the explanation text if scoring changed) plus `tests/test_cpi.py`.
 6. **Contract tests**: update/add tests in `tests/test_export_schema.py`, `tests/test_ui_schema_sync.py`, `tests/test_timeline.py`, `tests/test_cpi.py`, or `tests/test_dashboard_api.py` as appropriate. `tests/test_export_schema.py` reads `EXPORT_COLUMNS` directly, so there is no duplicate list to maintain there.
-7. **Verify**: run `python -m pytest -q` (currently **49 tests + 37 subtests**) and `node --check dashboard/static/app.js`; update README/Wiki notes if user-facing behavior changed.
+7. **Verify**: run `python -m pytest -q` (currently **63 tests + 37 subtests**) and `node --check dashboard/static/app.js`; update README/Wiki notes if user-facing behavior changed.

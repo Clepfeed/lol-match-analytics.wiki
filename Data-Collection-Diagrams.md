@@ -35,7 +35,7 @@ Both wrappers import the same core functions from `match_core`:
 - `match_core/riot_api.py` — `RiotRateLimiter`, `RiotApiClient`, caches, account resolution and match-ID iterators;
 - `match_core/timeline.py` — shared constants and `parse_timeline_extended`;
 - `match_core/exporter.py` — `process_matches`, `build_match_row`, `calculate_tilt_metrics`, `save_match_export`;
-- `match_core/schema.py` — the 141-column `EXPORT_COLUMNS` single source of truth.
+- `match_core/schema.py` — the 195-column `EXPORT_COLUMNS` single source of truth.
 
 **Priority order:** CLI arguments → config file (`params.txt` / `riot_params.txt`) → environment variables/`.env` (`RIOT_API_KEY`, `DEFAULT_RIOT_ID`) → interactive prompt.
 
@@ -112,7 +112,7 @@ flowchart TD
     H --> H2["Events: kills, deaths, assists, first blood<br/>solo/isolated deaths, deaths before objectives"]
     H --> H3["Bounties: personal shutdowns, team kill bounties,<br/>fight presence, objective bounties"]
     H --> H4["31m macro: dragons, barons, heralds,<br/>voidgrubs, towers, inhibs"]
-    H --> I["build_match_row(): flatten + validate/order<br/>139 base columns against BASE_EXPORT_COLUMNS"]
+    H --> I["build_match_row(): flatten + validate/order<br/>193 base columns against BASE_EXPORT_COLUMNS"]
     I --> J["Append row + progress log"]
     J --> K{"len(rows) % 25 == 0?"}
     K -- "Yes" --> L["Atomic CSV backup to<br/>backups/temp_backup_filename_timestamp_pid.csv"]
@@ -146,7 +146,7 @@ flowchart LR
 
 Data Dragon files use the same `RiotApiClient` session and are cached under `.cache/ddragon/` with a 24h versions TTL and stale-cache fallback on network or HTTP failure.
 
-## 6. Export, 141-column schema, backups & interruption handling
+## 6. Export, 195-column schema, backups & interruption handling
 
 ```mermaid
 flowchart TD
@@ -156,7 +156,7 @@ flowchart TD
     C --> E{"Any rows collected?"}
     D --> E
     E -- "No" --> F["Delete temp backup to backups/, print message"]
-    E -- "Yes" --> G["calculate_tilt_metrics():<br/>add 2 session columns, order all 141 columns<br/>against match_core.schema.EXPORT_COLUMNS"]
+    E -- "Yes" --> G["calculate_tilt_metrics():<br/>add 2 session columns, order all 195 columns<br/>against match_core.schema.EXPORT_COLUMNS"]
     G --> H["save_match_export()"]
     H --> I["write_dataframe_csv_atomic() to exports/"]
     I --> J["Try XLSX write"]
@@ -166,7 +166,7 @@ flowchart TD
     L --> M
 ```
 
-The final CSV/XLSX schema is guaranteed by `match_core/schema.py`: 139 match fields from `build_match_row()` + 2 session/tilt columns from `calculate_tilt_metrics()` = **141 columns in canonical order**, identical for both exporters.
+The final CSV/XLSX schema is guaranteed by `match_core/schema.py`: 193 match fields from `build_match_row()` + 2 session/tilt columns from `calculate_tilt_metrics()` = **195 columns in canonical order**, identical for both exporters.
 
 ## Related pages
 

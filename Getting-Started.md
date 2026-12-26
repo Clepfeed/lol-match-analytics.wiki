@@ -109,6 +109,7 @@ Results are written to `exports/` as `.csv` and `.xlsx`. When `output` / `--outp
 - `<Name>` and `<Tag>` come from `riot_id` (`Player#TAG` → `Player` and `TAG`).
 - The timestamp suffix is appended automatically for default untitled exports, and also when a custom `output` name already exists as `.csv` or `.xlsx`; otherwise a custom `output` name is used exactly as given.
 - `.csv` and `.xlsx` extensions in a custom `output` value are stripped before resolving the final base name.
+- Both exporters write the same **195-column** clean telemetry schema (193 per-match fields + 2 session/tilt columns), including lane pressure 0–15m, Challenges-based early tempo/mechanics, and death-cost/reset/macro metrics. No `cpi`, `score`, or `L/E/C/D/O` columns are written to `stats_*.csv`; CPI is calculated only in the dashboard and exported via CPI export.
 
 ### Backups, atomic writes and interruption
 

@@ -8,11 +8,15 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Dashboard overview](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/dashboard_overview.png)
 
-*Dashboard overview: profile summary, performance charts, aggregated champion/role stats, dataset selector (including Main account), and match toolbar.*
+*Dashboard overview: profile summary, telemetry overview cards (lane pressure, early tempo/mechanics, death cost/macro), telemetry chart, aggregated champion/role stats, dataset selector (including Main account), and the **Скрыть 4v5 с АФК** filter.*
 
 ![CPI trend chart](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/charts_cpi.png)
 
 *Performance charts switched to CPI: Score, Laning, Economy, Combat, Discipline, and Objectives trend tabs.*
+
+![Telemetry chart](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/charts_telemetry.png)
+
+*Performance charts switched to Telemetry: Lane balance, SUP roam, JG pressure, Dead time, Ward river/enemy, Hoarding 1400g, Enemy half 15m+, Dist to ally 15m+, and Recalls.*
 
 ![Roles chart](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/charts_roles.png)
 
@@ -22,7 +26,11 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Match details](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_cpi.png)
 
-*Expanded match: CPI pillar bars, bounty/clutch modifier, teams, inventory, and core metric cards.*
+*Expanded match: CPI pillar bars, bounty/clutch modifier, lane pressure 0–15m (support/jungler presence, my-lane balance and event KP), early tempo & mechanics, death cost/resets/macro, teams, inventory, and core metric cards.*
+
+![Match details telemetry blocks](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_telemetry.png)
+
+*Expanded match (continued): early tempo & mechanics (Challenges), death cost/resets/macro, bounties, teams, inventory, and grouped metric cards.*
 
 ![Match details lower metrics](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/match_details_metrics.png)
 
@@ -36,7 +44,7 @@ Return to [Home](Home) · [Getting Started](Getting-Started) · [Dashboard Guide
 
 ![Filters panel](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/filters_panel.png)
 
-*Query panel with multiple conditions: Champion = Xayah, Result = Win, CPI score ≥ 60.*
+*Query panel and toolbar with the **Скрыть 4v5 с АФК** checkbox, telemetry columns in match rows, and filter conditions.*
 
 ![Filtered results](https://raw.githubusercontent.com/Clepfeed/lol-match-analytics/main/docs/images/filtered_results.png)
 

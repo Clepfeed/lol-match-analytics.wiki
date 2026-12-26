@@ -4,6 +4,15 @@ This page records changes to the analytics, scoring logic, export schema, and ar
 
 Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
 
+## Telemetry expansion: lane pressure, Challenges, death cost & macro
+
+- Expanded the unified export schema from 141 to **195 columns** (193 per-match + 2 session/tilt) with **54 new telemetry columns**; exporters still write clean telemetry only — no `cpi`, `score`, or `L/E/C/D/O` columns in `stats_*.csv`.
+- Added Summoner's Rift zone classification (`classify_sr_zone`) and **lane pressure 0–15m** metrics: ally/enemy jungler and support presence by TOP/MID/BOT over frames 2–14m (lane corridor or ≤2500 units from the team's laner), event-based lane KP from `CHAMPION_KILL` positions up to 15:00, `my_lane_support_balance_15_pct`, support roam and jungle lane pressure. Non-SR queues set positional/lane metrics to `None`.
+- Added **Challenges** metrics extracted safely from `participant["challenges"]` (10m lane/jungle CS, max CS/level lead, laning advantages, effective heal/shield, saves, control-ward river/enemy-half coverage normalized from `0..1` to `0..100%`, skillshots, outnumbered kills, early lane kills, epic steals, `had_afk_teammate`).
+- Added **death cost, resets & macro** metrics: `dead_time_seconds`/`dead_time_pct`, `opp_cs_during_my_deaths`/`opp_gold_during_my_deaths` (deduplicated minute intervals), `hoarding_1400g_minutes_pct`, `recalls_estimated_count`, `first_dragon_presence`/`first_voidgrubs_presence`, `enemy_half_presence_after_15_pct`, `avg_dist_to_nearest_ally_after_15`.
+- Dashboard: added telemetry overview cards, a **Telemetry** chart tab with 9 sub-metrics, new match-row columns (Lane 0-15 / Dead % / Ward %), the **Скрыть 4v5 с АФК** filter and `[4v5 AFK]` badge, three new match-detail blocks (lane pressure, early tempo/mechanics, death cost/resets/macro), and a **Как читать телеметрию** reference modal. CPI formula was intentionally left unchanged; old CSVs without new columns still load with `—`.
+- Added `tests/test_telemetry.py` (SR zones, lane presence, event KP, Challenges, timeline process metrics, no-CPI CSV output, dashboard new/old CSV compatibility) and refreshed UI screenshots (`dashboard_overview.png`, `match_details_cpi.png`, `match_details_telemetry.png`, `match_details_metrics.png`, `charts_telemetry.png`, `filters_panel.png`). Verified suite: **63 passed, 37 subtests passed**.
+
 ## Dashboard polish: session context, exports and chart labels (`dc4f74f`, `023cdc3`)
 
 - Match cards now show the local match date before the time and a `game N in session` tag; session metrics are recomputed chronologically across merged `Main account (all CSVs)` exports.
