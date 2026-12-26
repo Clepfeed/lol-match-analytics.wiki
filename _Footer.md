@@ -2,4 +2,4 @@
 
 ---
 
-*Documentation synced with the `main` branch: `match_core/` + modular `dashboard/`, 195-column unified schema, 68 tests (+37 subtests), CI with `pytest` and `node --check`.*
+*Documentation synced with the `main` branch: `match_core/` + modular `dashboard/`, 195-column unified schema, 69 tests (+40 subtests), CI with `pytest` and `node --check`.*

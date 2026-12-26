@@ -4,6 +4,14 @@ This page records changes to the analytics, scoring logic, export schema, and ar
 
 Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
 
+## My-lane presence alignment (EUW1_8087172583)
+
+- For laners (`TOP`, `MID`, `BOTTOM`), `ally_jg_my_lane_presence_15_pct`, `enemy_jg_my_lane_presence_15_pct`, `ally_sup_my_lane_presence_15_pct`, and `enemy_sup_my_lane_presence_15_pct` now mirror the corresponding frame-based `*_top/mid/bot_presence_15_pct` exactly (same logic and denominator) instead of using event-based kill shares.
+- `my_lane_support_balance_15_pct` is recomputed from those aligned values. On Xayah `EUW1_8087172583` (`BOTTOM`): ally JG `15.38`, enemy JG `38.46`, ally SUP `92.31`, enemy SUP `84.62`, balance `(15.38 + 92.31) − (38.46 + 84.62) = -15.39` (was `-53.85`).
+- `*_my_lane_kp_15` remains the event-based kill/assist count on the player's lane up to 15:00.
+- Confirmed in `.cache/matches/EUW1_8088001971.json`: Nautilus (`visionWardsBoughtInGame = 17`, `controlWardsPlaced = 7`) has no `controlWardTimeCoverageInRiverOrEnemyHalf` key in `challenges` (Riot omits zero values), so the `0.0` default is correct.
+- Added a subtest asserting strict equality of `*_my_lane_presence_15_pct` with `*_{top,mid,bot}_presence_15_pct` for `TOP`/`MID`/`BOTTOM`; suite: **69 passed, 40 subtests passed**. Refreshed affected screenshots and regenerated CSV from cache.
+
 ## Telemetry audit fixes (EUW1_8088001971)
 
 - Fixed `sup_roam_presence_15_pct` / `sup_mid_top_presence_15_pct`: both now use the same available-frames 2–14m denominator as `ally_sup_*` presence; `sup_mid_top` uses the same corridor-or-proximity logic as `ally_sup_mid + ally_sup_top`, and `sup_roam` no longer counts river-bush frames near the ADC as roams (EUW1_8088001971: roam `33.33% → 15.38%`, mid+top `0% → 7.69%`).
