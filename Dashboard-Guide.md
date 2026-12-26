@@ -50,7 +50,7 @@ Performance charts switch between winrate, KDA, CS/min, damage, CPI, **Telemetry
 
 ## Aggregated stats
 
-Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button, with period tabs, sorting, multi-select CSV export (games/wins/losses + stats), and an all-statistics toggle for numeric/boolean export columns.
+Sortable tables for champions, roles, opponents, and queues. Clicking a row applies it as a filter. A separate **Champion stats** page opens from the champion header or the **All champions →** button, with period tabs, sorting, multi-select CSV export (games/wins/losses + stats), a **CSV** selector (**Всё вместе** = all columns including CPI, **Без CPI** = all columns except CPI and CPI pillars, **Только CPI + чемпион** = `Champion,CPI`), and an all-statistics toggle for numeric/boolean export columns.
 
 Opening a champion shows the detailed view: summary cards, a winrate/KDA/CS trend chart, **Runes** (games, winrate, KDA, CS/M, pick rate per primary rune), **Summoner spells** (the same stats per spell pair with spell icons), **Opponents**, and recent matches. The tables follow the active period tab (all time, 7/30/90 days, patch, or custom dates).
 

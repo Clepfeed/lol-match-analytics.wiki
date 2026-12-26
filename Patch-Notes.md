@@ -4,6 +4,11 @@ This page records changes to the analytics, scoring logic, export schema, and ar
 
 Back to [Home](Home) · [Architecture](Architecture) · [Testing & CI](Testing-and-CI)
 
+## Champion CSV export variants
+
+- In **All champions** (including **Все статистики** / all-statistics mode) the download bar now has a **CSV** selector applied to **Скачать выбранные / отфильтрованные / все CSV**: **Всё вместе** (full table including CPI and all extra stats), **Без CPI** (all columns except CPI and CPI pillar columns), or **Только CPI + чемпион** (`Champion,CPI`).
+- Reduced exports add `_no_cpi` / `_cpi_only` to the downloaded filename. Added `tests/test_champion_csv_export.py` for the three variants; `app.js` cache-buster bumped to `v=43`.
+
 ## My-lane presence alignment (EUW1_8087172583)
 
 - For laners (`TOP`, `MID`, `BOTTOM`), `ally_jg_my_lane_presence_15_pct`, `enemy_jg_my_lane_presence_15_pct`, `ally_sup_my_lane_presence_15_pct`, and `enemy_sup_my_lane_presence_15_pct` now mirror the corresponding frame-based `*_top/mid/bot_presence_15_pct` exactly (same logic and denominator) instead of using event-based kill shares.
